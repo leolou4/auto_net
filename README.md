@@ -72,4 +72,4 @@ Windows 可展开右下角隐藏图标，双击助手图标。Linux 没有托盘
 
 更多说明：[Windows 使用指南](docs/USER-GUIDE.md) · [Linux 使用指南](linux/README.md) · [日志与问题排查](docs/LOGGING.md) · [更新记录](docs/CHANGELOG.txt)
 
-本程序针对高研院当前校园网认证页面设计。Beta 版本已通过离线测试；真实校园网认证和长期自动恢复仍需现场验证。
+本程序针对高研院当前校园网认证页面设计。Beta 版本已通过离线测试。
