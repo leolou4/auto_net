@@ -1,6 +1,6 @@
 # 高研院校园网自动登录助手
 
-校园网认证失效后，帮助你自动重新登录，支持 Windows 和 Linux 桌面。当前版本：**v0.1.9 Beta**。
+校园网认证失效后，帮助你自动重新登录，支持 Windows 和 Linux 桌面。当前版本：**Windows v0.1.9 Beta / Linux v0.1.10 Beta**。
 
 ## 下载
 
@@ -9,7 +9,7 @@
 | 系统 | 下载 | 如何打开 |
 | --- | --- | --- |
 | **Windows** | **[下载 Windows 版 ZIP](dist/GYY-CampusNet-v0.1.9-beta-win.zip?raw=true)** | 解压后双击「高研院校园网自动登录助手.exe」 |
-| **Ubuntu / Debian** | **[下载 Linux 版 DEB](dist/GYY-CampusNet-v0.1.9-beta-linux.deb?raw=true)** | 按下方 Linux 步骤安装 |
+| **Ubuntu / Debian** | **[下载 Linux 版 DEB](dist/GYY-CampusNet-v0.1.10-beta-linux.deb?raw=true)** | 按下方 Linux 步骤安装 |
 
 直接下载上面的安装包即可，无需下载整个仓库。Windows 请先解压，勿直接在压缩包内运行。
 
@@ -27,19 +27,25 @@
 
 ## Linux：安装与使用
 
-适用于 Ubuntu / Debian 桌面环境。已在 Ubuntu 24.04 x86_64 环境验证；Ubuntu 22.04 和 Debian 12+ 为兼容目标。
+适用于 Ubuntu 20.04 / 22.04 / 24.04 和 Debian 12+ 桌面环境，支持系统自带的 Python 3.8 及以上版本。
 
 1. 下载上方 Linux 版 DEB。
 2. 在下载文件所在目录打开终端，执行：
 
    ```bash
-   sudo apt install ./GYY-CampusNet-v0.1.9-beta-linux.deb
+   sudo apt install ./GYY-CampusNet-v0.1.10-beta-linux.deb
    ```
 
 3. 从应用菜单打开 **高研院校园网自动登录助手**。
 4. 输入校园网账号和密码，同意学校认证条款，点击 **保存设置**。
 
-首次安装需要下载系统依赖；如校园网尚未登录，请先通过浏览器完成认证。
+首次安装需要下载系统依赖；如校园网尚未登录，请先通过浏览器完成认证。使用 `apt install ./文件名.deb` 会自动安装依赖。
+
+**旧版安装失败的用户**：重新下载上方 v0.1.10 安装包，并在下载目录运行以下命令，修复依赖并替换未完成安装的 v0.1.9。无需升级系统或更换系统 Python。
+
+```bash
+sudo apt install --fix-broken ./GYY-CampusNet-v0.1.10-beta-linux.deb
+```
 
 如需记住密码，请解锁系统密钥环。密钥环不可用时，可取消「使用系统密钥环记住密码」，下次启动时重新输入密码。有托盘支持时关闭窗口后继续运行；没有托盘支持时，请保持窗口打开。
 

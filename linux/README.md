@@ -1,14 +1,22 @@
-# 高研院校园网自动登录助手 · Linux v0.1.9 Beta
+# 高研院校园网自动登录助手 · Linux v0.1.10 Beta
 
-面向 Ubuntu 22.04/24.04 和 Debian 12+ 桌面环境，目标设备为 Intel/AMD 64 位。程序为 Python 实现，deb 的 Architecture 标记为 all；这不代表其他架构已经实测。
+面向 Ubuntu 20.04/22.04/24.04 和 Debian 12+ 桌面环境，目标设备为 Intel/AMD 64 位。程序为 Python 实现，deb 的 Architecture 标记为 all；这不代表其他架构已经实测。
 
 ## 安装与启动
 
-将 `GYY-CampusNet-v0.1.9-beta-linux.deb` 保存到本机，在其所在目录运行：
+将 `GYY-CampusNet-v0.1.10-beta-linux.deb` 保存到本机，在其所在目录运行：
 
 ```bash
-sudo apt install ./GYY-CampusNet-v0.1.9-beta-linux.deb
+sudo apt install ./GYY-CampusNet-v0.1.10-beta-linux.deb
 ```
+
+如果 v0.1.9 因 Python 版本或托盘依赖报错，请重新下载 v0.1.10，在下载目录执行以下命令修复依赖并替换未完成安装的旧包，无需升级系统 Python：
+
+```bash
+sudo apt install --fix-broken ./GYY-CampusNet-v0.1.10-beta-linux.deb
+```
+
+新安装请使用 `apt install ./文件名.deb` 自动补齐依赖。
 
 从应用菜单打开“高研院校园网自动登录助手”，或运行 `gyy-campusnet`。首次输入账号密码并同意学校认证条款后，点击“保存设置”。首次安装依赖需要可访问软件源；若尚未认证，请先用浏览器完成一次登录。
 
@@ -38,7 +46,7 @@ Windows 保存的密码不能直接迁移到 Linux。
 
 ## 源码与验证
 
-依赖：Python 3.10+、GTK 3/PyGObject、Ayatana AppIndicator、SecretStorage。开发运行：
+依赖：Python 3.8+、GTK 3/PyGObject、Ayatana AppIndicator（或旧版 AppIndicator）、SecretStorage。开发运行：
 
 ```bash
 PYTHONPATH=linux python3 -m gyy_campusnet
@@ -50,7 +58,7 @@ python3 linux/build_package.py
 
 图形界面可在隔离的配置和 D-Bus 会话中通过 `--smoke-test` 检查；该模式不发起网络请求，也不读取真实密钥环。真实校园账号认证、长期运行及各发行版桌面托盘兼容性仍需现场验证。
 
-本次已在 Ubuntu 24.04 x86_64（WSL）中完成：10项核心离线测试（含原网页算法对照）、deb安装、安装后启动、界面布局检查、后台窗口恢复、暂停取消、单实例唤起，以及隔离系统密钥环的保存/读取/替换/删除。Ubuntu 22.04 与 Debian 12 是兼容目标，尚未逐一实机验证。
+v0.1.10 已在 Ubuntu 20.04 x86_64（Python 3.8.10、原版 AppIndicator、SecretStorage 2.3.1）和 Ubuntu 24.04 x86_64（Python 3.12.3、Ayatana AppIndicator、SecretStorage 3.3.3）的隔离环境中通过11项核心与打包检查，以及托盘创建、窗口显示、自启动文件、后台窗口恢复、暂停取消、单实例唤起和临时密钥环的保存/读取/替换/删除测试。Ubuntu 22.04 与 Debian 12 是兼容目标，尚未逐一实机验证。
 
 GTK 使用 LGPL 许可证，系统依赖由发行版独立提供；本包不捆绑其二进制库。实现参考 GTK 3、SecretStorage 和 freedesktop 自启动规范：
 - https://docs.gtk.org/gtk3/

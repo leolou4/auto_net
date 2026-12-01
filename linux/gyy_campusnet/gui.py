@@ -103,10 +103,15 @@ class App(Gtk.Application):
 
     def create_tray(self):
         try:
-            gi.require_version('AyatanaAppIndicator3', '0.1')
-            from gi.repository import AyatanaAppIndicator3
-            self.tray = AyatanaAppIndicator3.Indicator.new('gyy-campusnet', 'network-wireless', AyatanaAppIndicator3.IndicatorCategory.APPLICATION_STATUS)
-            self.tray.set_status(AyatanaAppIndicator3.IndicatorStatus.ACTIVE)
+            try:
+                gi.require_version('AyatanaAppIndicator3', '0.1')
+                from gi.repository import AyatanaAppIndicator3 as Indicator
+            except (ImportError, ValueError):
+                # Ubuntu 20.04 provides the original AppIndicator binding.
+                gi.require_version('AppIndicator3', '0.1')
+                from gi.repository import AppIndicator3 as Indicator
+            self.tray = Indicator.Indicator.new('gyy-campusnet', 'network-wireless', Indicator.IndicatorCategory.APPLICATION_STATUS)
+            self.tray.set_status(Indicator.IndicatorStatus.ACTIVE)
             menu = Gtk.Menu()
             self.tray_status = Gtk.MenuItem(label='等待首次检查'); self.tray_status.set_sensitive(False); menu.append(self.tray_status)
             for label, action in [('打开设置', self.reveal), ('立即检查并登录', lambda *_: self.check(True)), ('暂停/恢复自动登录', self.toggle_pause), ('查看日志', self.show_log), ('退出', self.exit_app)]:
