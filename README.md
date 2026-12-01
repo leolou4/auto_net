@@ -1,52 +1,75 @@
-﻿# 高研院校园网自动登录助手
+# 高研院校园网自动登录助手
 
-Windows 与 Linux 桌面程序，当前版本 v0.1.9 Beta。新发布包统一使用 GYY 前缀。
+校园网认证失效后，帮助你自动重新登录，支持 Windows 和 Linux 桌面。当前版本：**v0.1.9 Beta**。
 
-## 使用与发布
+## 下载
 
-最新版位于 `dist/GYY-CampusNet-v0.1.9-beta-win/`，双击其中的「高研院校园网自动登录助手.exe」。对外分发同目录旁的 ZIP 压缩包即可，收件人应先解压再运行。
+根据你的系统点击下方链接，即可下载对应安装包。
 
-手动启动会打开设置界面；配置完成后，随 Windows 登录自动启动时可在托盘后台运行。完整说明见 [使用指南](docs/USER-GUIDE.md)。
+| 系统 | 下载 | 如何打开 |
+| --- | --- | --- |
+| **Windows** | **[下载 Windows 版 ZIP](dist/GYY-CampusNet-v0.1.9-beta-win.zip?raw=true)** | 解压后双击「高研院校园网自动登录助手.exe」 |
+| **Ubuntu / Debian** | **[下载 Linux 版 DEB](dist/GYY-CampusNet-v0.1.9-beta-linux.deb?raw=true)** | 按下方 Linux 步骤安装 |
 
-Linux（Ubuntu/Debian）安装包：`dist/GYY-CampusNet-v0.1.9-beta-linux.deb`。在包所在目录执行 `sudo apt install ./GYY-CampusNet-v0.1.9-beta-linux.deb`，随后从应用菜单打开助手。功能、密钥环和日志说明见 [Linux 使用指南](linux/README.md)。
+直接下载上面的安装包即可，无需下载整个仓库。Windows 请先解压，勿直接在压缩包内运行。
 
-Linux 源码包：`dist/GYY-CampusNet-v0.1.9-beta-linux-source.tar.gz`。Linux 构建命令为 `python3 linux/build_package.py`，离线测试为 `python3 -m unittest discover -s linux/tests -v`。
+## Windows：开始使用
 
-## 目录
+1. 下载 Windows 版 ZIP，解压到一个便于保留的位置。
+2. 双击 **高研院校园网自动登录助手.exe**，阅读首次使用说明。
+3. 输入校园网账号和密码，阅读并同意学校认证条款，然后保存。
+4. 如需每次登录电脑后自动运行，勾选程序中的自动启动选项。
+5. 关闭窗口后，程序会继续在右下角托盘运行。图标可能位于 **「显示隐藏的图标」** 中。
 
-| 目录 | 内容 |
-| --- | --- |
-| `src/` | 应用源码、界面与产品信息 |
-| `linux/` | Linux 桌面版源码、测试、使用说明与 deb 构建脚本 |
-| `tests/` | 离线测试和算法对照数据 |
-| `tools/` | 从原网页生成测试数据的工具 |
-| `docs/` | 使用指南、实现说明、发布说明、更新记录 |
-| `reference/` | 原认证网页及其配套资源，保留相对路径 |
-| `artifacts/` | 构建生成的 EXE 与测试程序 |
-| `dist/` | 当前版本发布目录、ZIP 和 SHA256 校验文件 |
-| `archive/` | 旧程序、历史构建、预览图及临时工具；仅供留档 |
+**双击托盘图标**可打开窗口；**右键托盘图标**可立即检查并登录、暂停或恢复自动登录、查看日志、退出程序。
 
-## 构建
+运行环境需要 Windows .NET Framework 4.5 或以上。移动程序位置后，请重新设置自动启动。
 
-在项目根目录运行：
+## Linux：安装与使用
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .\package.ps1
-```
+适用于 Ubuntu / Debian 桌面环境。已在 Ubuntu 24.04 x86_64 环境验证；Ubuntu 22.04 和 Debian 12+ 为兼容目标。
 
-第一个命令编译并运行离线测试；第二个命令重新构建并生成发布包。依赖 Windows 自带的 .NET Framework 编译器，无需 NuGet。
+1. 下载上方 Linux 版 DEB。
+2. 在下载文件所在目录打开终端，执行：
 
-如需从参考网页重新生成算法对照数据（需要 Node.js）：
+   ```bash
+   sudo apt install ./GYY-CampusNet-v0.1.9-beta-linux.deb
+   ```
 
-```powershell
-node .\tools\make-fixtures.js
-```
+3. 从应用菜单打开 **高研院校园网自动登录助手**。
+4. 输入校园网账号和密码，同意学校认证条款，点击 **保存设置**。
 
-## 配置与归档
+首次安装需要下载系统依赖；如校园网尚未登录，请先通过浏览器完成认证。
 
-用户配置和日志保存在 `%LOCALAPPDATA%\CampusNetTray`，不在本项目内。整理目录不会改动这些数据。
+如需记住密码，请解锁系统密钥环。密钥环不可用时，可取消「使用系统密钥环记住密码」，下次启动时重新输入密码。有托盘支持时关闭窗口后继续运行；没有托盘支持时，请保持窗口打开。
 
-`archive/bin/`、`archive/release/` 是历史构建；`archive/CampusNetTray-Windows/` 及同名 ZIP 是旧版解压文件与压缩包；`archive/releases/` 保存 v0.1.0 发布文件；`archive/portal-source/` 保存此前的辅助工具。日常运行和发布请使用 `dist/` 中的最新版。
+## 日常使用
 
-离线测试不能替代校园网现场验证；真实网关认证及长期自动恢复仍需实测。
+- **自动检查**：默认每 60 秒检测一次网络；确认校园网需要认证后尝试登录。
+- **手动检查**：需要立即重试时，使用「立即检查并登录」。
+- **暂停与恢复**：暂时不需要自动登录时，可通过托盘菜单暂停。
+- **退出**：Windows 请使用托盘菜单中的「退出」，仅关闭窗口会继续后台运行。
+
+Windows 托盘图标：**绿色**表示已联网，**黄色**表示正在检查或网络状态待确认，**红色**表示认证失败或需要网页操作，**灰色**表示已暂停。将鼠标放在图标上可查看具体状态。
+
+## 常见问题
+
+**找不到程序窗口？**
+
+Windows 可展开右下角隐藏图标，双击助手图标。Linux 没有托盘服务时，请保持主窗口打开。
+
+**无法自动登录？**
+
+先确认已连接校园网络，再尝试「立即检查并登录」。如提示密码错误、强制改密或需要网页操作，请打开学校认证页处理后重试。
+
+**休眠或注销后还会工作吗？**
+
+程序需要桌面会话运行；电脑休眠、注销或关机期间不能持续检查网络。
+
+**使用代理或 VPN 时怎么办？**
+
+程序不会修改系统代理。普通代理和 VPN/TUN 的行为不同，VPN/TUN 路由可能影响检测或认证。
+
+更多说明：[Windows 使用指南](docs/USER-GUIDE.md) · [Linux 使用指南](linux/README.md) · [日志与问题排查](docs/LOGGING.md) · [更新记录](docs/CHANGELOG.txt)
+
+本程序针对高研院当前校园网认证页面设计。Beta 版本已通过离线测试；真实校园网认证和长期自动恢复仍需现场验证。
