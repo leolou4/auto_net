@@ -1,0 +1,1180 @@
+//注册和完善信息页面获取动态的信息项
+function getSysFields(type, username) {
+    var params = {
+        opr: 'query',
+        policy: getUrlParam("policy", true), // 自注册策略索引
+        policy_type: getUrlParam("policy_type"), // 自注册策略类型, terminal表示注册终端（完善信息）, account表示注册账号
+    }
+    if (type === 'completeInfo') {
+        params.username = username;
+    }
+
+    function error(msg) {
+        var formid;
+        formid = setRegestType(type);
+        js_alert(formid, msg);
+    }
+    $.ajax({
+        url: g_url,
+        data: params,
+        type: "POST",
+        success: function(resp) {
+            var json = json_decode(resp);
+            if (json.success) {
+                successFn(json);
+            } else {
+                error(json.msg || _("网络异常"));
+            }
+        },
+        error: function(o) {
+            error(_("网络异常"));
+        }
+    });
+
+    function successFn(json) {
+        if (type === 'complete') {
+            var titl = _('注册');
+            if (json && json.data && json.data.is_local) {
+                titl = _('完善信息');
+            }
+            $("#mode_complete .login-head-title").html(titl);
+        }
+        dealInfoItem(json, type);
+    }
+}
+//统一处理信息项
+function dealInfoItem (json, type) {
+       // 复制返回的数据用于提交时使用
+        g_infoback = json.data;
+        var group;
+        var data = json.data;
+        var username = data.username;
+        $("#regest_user_form").empty();
+        //账号注册页面默认的字段，包括用户名、密码、确认密码
+        var regestdefaultAttr = [
+            '<li class=" li_press text-input-wrapper">',
+        '<div class="text-input-field">',
+        '<span class="field-name"><span class="field-need">*</span>用户名</span>',
+            '<label class="ellipsis txt_default" for="regest_username">请输入您的用户名</label>',
+            '<input name="m_username" id="regest_username" mode-name="用户名" type="text" class="input" autocomplete="off" />',
+        '</div>',
+        '</li>',
+            '<li class=" li_press text-input-wrapper">',
+            '<div class="text-input-field">',
+            '<span class="field-name"><span class="field-need">*</span>密码</span>',
+            '<label class="ellipsis txt_default" for="regest_password">请输入密码</label>',
+            '<input id="regest_password" name="m_userpass" mode-name="密码" type="password" class="input" autocomplete="off" />',
+            '</div>',
+            '</li>',
+            '<li class=" li_press text-input-wrapper">',
+            '<div class="text-input-field">',
+            '<span class="field-name"><span class="field-need">*</span>确认密码</span>',
+            '<label class="ellipsis txt_default" for="regest_password_confirm">请输入确认密码</label>',
+            '<input id="regest_password_confirm" name="m_userpass" mode-name="密码" type="password" class="input" autocomplete="off" />',
+            '</div>',
+            '</li>'
+        ].join('');
+        //终端注册页面默认的字段，只有注册名
+        var completedefaultAttr = [
+            '<li class=" li_press text-input-wrapper">',
+            '<div class="text-input-field">',
+            '<span class="field-name"><span class="field-need">*</span>用户名</span>',
+            '<label class="ellipsis txt_default" for="complete_username">请输入用户名</label>',
+            '<input name="m_username" id="complete_username" mode-name="用户名" type="text" class="input" autocomplete="off" />',
+            '</div>',
+            '</li>'
+        ].join('');
+        //终端注册完善信息页面,默认为空
+        var completeInfoAttr = [
+            '<li class=" li_press text-input-wrapper">',
+            '<div class="text-input-field">',
+            '<span class="field-name"><span class="field-need">*</span>用户名</span>',
+            '<label class="ellipsis txt_default" for="completeInfo_username_default">用户名</label>',
+            '<input name="m_username" id="completeInfo_username_default" mode-name="用户名" type="text" class="input" autocomplete="off" />',
+            '</div>',
+            '</li>'
+        ].join('');
+
+        var attrList = data.attr_list;
+        if (type === "regest") {
+            $("#regest_user_form").html(regestdefaultAttr);
+
+        } else if (type === "complete") {
+            $("#complete_user_form").html(completedefaultAttr);
+            if (data.username !== "") {
+                $("#complete_username").attr('value', data.username);
+                $("#complete_username").attr("disabled", 'disabled');
+                $("#complete_top_link").hide();
+            }
+        } else if (type === 'completeInfo') {
+            $("#complete_user_info").html(completeInfoAttr);
+        }
+        //显示用户所属组时
+        if (data.group_enable && type !== "completeInfo") {
+            var groupOptions = [];
+            groupOptions += '<li class="text-input-wrapper">' +
+                '<div class="text-input-field">'+
+                '<span class="ellipsis register-item-top-text field-name" title="用户组">用户组</span>'+
+                '<select id="' + type + 'GroupList">';
+            group = data.group;
+            var groupValues = group.attr_value.split('\n');
+            if (data.group.value !== "") {
+                groupValues.push(data.group.value);
+            }
+            for (var i = 0; i < groupValues.length; i++) {
+                var groupLast,
+                    val = groupValues[i],
+                    pos = 0;
+                if (!val) {
+                    break;
+                }
+                if (val !== '/') {
+                    pos = val.length -1;
+                    if (val[pos] === '/') {
+                        val = val.substring(1, pos);
+                    }
+                    groupLast = val.split('/');
+                    groupOptions += '<option value="' + groupValues[i] + '">' + groupLast[groupLast.length - 1] + '</option>';
+                } else {
+                    groupOptions += '<option value="' + groupValues[i] + '">' + val + '</option>';
+                }
+            }
+            groupOptions += '</select></div></li>';
+            setRegestAndCompleteHtml(type, groupOptions);
+            //账号注册和终端注册时对组默认值进行处理
+            if (data.group.value !== "") {
+                if (type === 'complete') {
+                    $("#" + type + "GroupList").attr("value", data.group.value);
+                    $("#" + type + "GroupList").attr("disabled", "disabled");
+                } else {
+                    $("#" + type + "GroupList").attr("value", data.group.value);
+                }
+            } else {
+                $("#" + type + "GroupList").attr("value", groupValues[0]);
+            }
+        }
+
+        var attrElement = []; //对属性列表中的属性进行遍历
+        var getAttrId;
+        var oldAttrName;
+        var attrName;
+        var fixMobileInputId;
+        var fixMobileCodeId;
+        var fixEmailInputId;
+        var fixEmailCodeId;
+        for (var i = 0; i < attrList.length; i++) {
+            getAttrId = type + '_' + attrList[i].id + '_attr';
+            if (attrList[i].attr === 'phone') {
+                //是内置的手机号的话输入框id为固定的,以便提交的时候取值
+                if (attrList[i].build_in && data.bind_mobile) {
+                    fixMobileInputId = type + "_phone_attr";
+                    fixMobileCodeId = type + "_sms_code";
+					var tip = "建议输入您的常用手机号码";
+					if (attrList[i].tip && attrList[i].tip !== "")
+						tip = attrList[i].tip;
+                    attrElement += [
+                        '<li class=" li_press text-input-wrapper">',
+                        '<div class="text-input-field">',
+                        '<span class="field-name"><span class="field-need">*</span>手机号</span>',
+                        '<label class="ellipsis txt_default" for="', fixMobileInputId, '">', tip, '</label>',
+                        '<input id="', fixMobileInputId, '" mode-name="手机号" type="text" class="input" />',
+                        '</div>',
+                        '</li>'
+                ].join('');
+                    //终端注册的页面如果手机号和邮箱有值，就不需要验证码，并且值不可更改
+                    if (attrList[i].value === '') {
+                        attrElement += [
+                            '<li class="text-input-wrapper">',
+                            '<div class="text-input-field">',
+                            '<span class="field-name ellipsis register-item-top-text" title="短信验证码"><span class="field-need">*</span>短信验证码</span>',
+                            '<label class="ellipsis txt_default sms-pass-label" for="', fixMobileCodeId, '">请输入验证码</label>',
+                            '<input id="', fixMobileCodeId, '" name="smspass"  mode-name="短信验证码" class="input sms-pass" value="" type="text"/>',
+                            '<input id="', fixMobileInputId, '_getSmsCodeBtn" onclick="return onGetRegestCode(&quot;', type, '&quot;,&quot;', attrList[i].attr, '&quot;);" class="button get-pass-code" type="button" value="获取验证码"/>',
+                            '</div>',
+                            '</li>'
+                        ].join('');
+                    } else {
+                        $("#fixMobileInputId").attr('value', attrList[i].value);
+                        $("#fixMobileInputId").attr("disabled","disabled");
+                    }
+                    
+                } else {
+                    oldAttrName = ATTR_TEXT[attrList[i].attr] ? ATTR_TEXT[attrList[i].attr] : htmlEncode(attrList[i].attr);
+                    attrName = oldAttrName;
+					var tip = "请输入" + attrName;
+					if (attrList[i].tip && attrList[i].tip !== "")
+						tip = attrList[i].tip;
+                    //标明是否必填
+                    if (attrList[i].required) {
+                        attrName = '<span class="field-need">*</span>' + attrName;
+                    }
+                    fixMobileInputId = type + "_phone_attr";
+                    
+                    attrElement += [
+                        '<li class="li_press text-input-wrapper">',
+                        '<div class="text-input-field">',
+                        '<span class="field-name ellipsis register-item-top-text" title="', oldAttrName, '">', tip, '</span>',
+                        '<label class="ellipsis txt_default" for="', fixMobileInputId, '">', oldAttrName, '</label>',
+                        '<input id="', fixMobileInputId, '"  mode-name="' + oldAttrName + '" type="text" class="input" />',
+                        '</div>',
+                        '</li>'
+                    ].join('');
+                    if (attrList[i].value !== '') {
+                        $("#" + fixMobileInputId).attr('value', attrList[i].value);
+                        $("#" +fixMobileInputId).attr("disabled","disabled");
+                    }
+                }
+            } else if (attrList[i].attr === 'mail') {
+                if (attrList[i].build_in && data.bind_email) {
+                    //邮箱域名为文本值，直接一个输入框展示
+                    //是内置的邮箱的话输入框id为固定的
+                    fixEmailInputId = type + "_mail_attr";
+                    fixEmailCodeId = type + "_mail_code";
+					var tip = "建议输入您的常用邮箱";
+					if (attrList[i].tip && attrList[i].tip !== "")
+						tip = attrList[i].tip;
+                    if (attrList[i].attr_type === 'text') {
+                        attrElement += [
+                            '<li class="li_press text-input-wrapper">',
+                            '<div class="text-input-field">',
+                            '<span class="field-name"><span class="field-need">*</span>邮箱</span>',
+                            '<label class="ellipsis txt_default" for="', fixEmailInputId, '">', tip, '</label>',
+                            '<input id="', fixEmailInputId, '"  mode-name="邮箱" type="text" class="input" />',
+                            '</div>',
+                            '</li>'
+                        ].join('');
+                    } else {
+                        //邮箱域名为序列值，需要展示域名
+                        var emailDomains = attrList[i].attr_value;
+                        emailDomains = emailDomains.split('\n');
+                        //如果域名只有一个，直接展示，如果有多个，下拉展示
+                        /*if (emailDomains.length === 1) {
+                            //只有一个邮箱域名
+                            attrElement += [
+                                '<div class="register-item-top-label">',
+                                '<span class="register-item-top-text">', attrList[i].attr, '</span>',
+                                '</div>',
+                                '<li>',
+                                '<label class="txt_default" for="', fixEmailInputId, '">', attrList[i].attr, '</label>',
+                                '<input id="', fixEmailInputId, '" type="text" class="input" style="width:200px;"/>',
+                                '<div>', emailDomains[0], '</div>',
+                                '</li>'
+                            ].join('');
+
+                        } else if (emailDomains.length > 1) {*/
+                        //多个邮箱域名、下拉
+                        attrElement += [
+                            '<li class="select-li text-input-wrapper ">',
+                            '<div class="text-input-field">',
+                            '<span class="ellipsis register-item-top-text field-name" title="邮箱"><span class="field-need">*</span>邮箱</span>',
+                            '<label class="ellipsis txt_default left-txt-label" for="', fixEmailInputId, '">请输入邮箱</label>',
+                            '<input id="', fixEmailInputId, '" type="text"  mode-name="邮箱" class="input select-left-input"/>'
+                        ].join('');
+                        attrElement += '<select id="' + type + 'DomainList" class="select-right">';
+                        for (var k = 0; k < emailDomains.length; k++) {
+                            attrElement += '<option value="' + '@' + emailDomains[k] + '">' + '@' + emailDomains[k] + '</option>';
+                        }
+                        attrElement += '</select></div></li>';
+                        //}
+                    }
+                    //邮箱验证码
+                    //终端注册完善信息页面如果手机和邮箱有值，则不校验
+                    if (attrList[i].value === '') {
+                        attrElement += [
+                            '<li class="text-input-wrapper">',
+                            '<div class="text-input-field ">',
+                            '<span class="ellipsis register-item-top-text field-name"><span class="field-need">*</span>邮箱验证码</span>',
+                            '<label class="ellipsis txt_default email-pass-label" for="', fixEmailCodeId, '">请输入验证码</label>',
+                            '<input id="', fixEmailCodeId, '" name="emailpass" mode-name="邮箱验证码" class="input email-pass" value="" type="text"/>',
+                            '<input id="', fixEmailInputId, '_getEmailCodeBtn" onclick="return onGetRegestCode(&quot;', type, '&quot;,&quot;', attrList[i].attr, '&quot;);" class="button get-pass-code" type="button" value="获取验证码"/>',
+                            '</div>',
+                            '</li>'
+                        ].join('');
+                    } else {
+                        $("#" + fixEmailInputId).attr('value', attrList[i].value);
+                        $("#" +fixEmailInputId).attr("disabled","disabled");
+                    }
+                    
+                } else {
+                    oldAttrName = ATTR_TEXT[attrList[i].attr] ? ATTR_TEXT[attrList[i].attr] : htmlEncode(attrList[i].attr);
+                    attrName = oldAttrName;
+					var tip = "请输入" + attrName;
+					if (attrList[i].tip && attrList[i].tip !== "")
+						tip = attrList[i].tip;
+
+                    //标明是否必填
+                    if (attrList[i].required) {
+                        attrName = '<span class="field-need">*</span>' + attrName;
+                    }
+                    fixEmailInputId = type + "_mail_attr";
+                    if (attrList[i].attr_type === 'text') {
+                        attrElement += [
+                            '<li class="text-input-wrapper">',
+                            '<div class="text-input-field">',
+                            '<span class="ellipsis register-item-top-text field-name"><span class="field-need">*</span>邮箱</span>',
+                            '<label class="ellipsis txt_default" for="', fixEmailInputId, '">', tip, '</label>',
+                            '<input id="', fixEmailInputId, '"  mode-name="邮箱" type="text" class="input" />',
+                            '</div>',
+                            '</li>'
+                        ].join('');
+                    } else {
+                        //邮箱域名为序列值，需要展示域名
+                        var emailDomains = attrList[i].attr_value;
+                        emailDomains = emailDomains.split('\n');
+                        oldAttrName = htmlEncode(attrList[i].attr);
+                        attrName = oldAttrName;
+                        //多个邮箱域名、下拉
+                        attrElement += [
+                            '<li class="text-input-wrapper">',
+                            '<div class="text-input-field">',
+                            '<span class="ellipsis register-item-top-text field-name" title="邮箱"><span class="field-need">*</span>邮箱</span>',
+                            '<label class="ellipsis txt_default" for="', fixEmailInputId, '" style="width:180px;">请输入', oldAttrName, '</label>',
+                            '<input id="', fixEmailInputId, '" type="text"  mode-name="邮箱" class="input" style="width:180px;"/>'
+                        ].join('');
+                        attrElement += '<select id="' + type + 'DomainList" class="select-right" style="height:37px;width:81px;display:inline-block;border:none;">';
+                        for (var k = 0; k < emailDomains.length; k++) {
+                            attrElement += '<option value="' + '@' + emailDomains[k] + '">' + '@' + emailDomains[k] + '</option>';
+                        }
+                        attrElement += '</select></div></li>';
+                        //}
+                    }
+                    if (attrList[i].value !== '') {
+                        $("#" + fixEmailInputId).attr('value', attrList[i].value);
+                        $("#" +fixEmailInputId).attr("disabled","disabled");
+                    }
+                }
+
+            } else {
+                if (attrList[i].attr_type === 'text') {
+                    oldAttrName = ATTR_TEXT[attrList[i].attr] ? ATTR_TEXT[attrList[i].attr] : htmlEncode(attrList[i].attr);
+                    attrName = oldAttrName;
+					var tip = "请输入" + attrName;
+					if (attrList[i].tip && attrList[i].tip !== "")
+						tip = attrList[i].tip;
+                    //标明是否必填
+                    if (attrList[i].required) {
+                        attrName = '<span class="field-need">*</span>' + attrName;
+                    }
+                    getAttrId = type + '_' + attrList[i].id + '_attr';
+                    attrElement += [
+                        '<li class="text-input-wrapper">',
+                        '<div class="text-input-field">',
+                        '<span class="ellipsis register-item-top-text field-name" title="', oldAttrName, '">', attrName, '</span>',
+                        '<label class="ellipsis txt_default" for="', getAttrId, '">', tip, '</label>',
+                        '<input id="', getAttrId, '"  mode-name="'+oldAttrName+'" type="text" class="input" />',
+                        '</div>',
+                        '</li>'
+                    ].join('');
+                    if (attrList[i].value !== '') {
+                        $("#" + getAttrId).attr('value', attrList[i].value);
+                        $("#" +getAttrId).attr("disabled","disabled");
+                    }
+                } else {
+                    oldAttrName = ATTR_TEXT[attrList[i].attr] ? ATTR_TEXT[attrList[i].attr] : htmlEncode(attrList[i].attr);
+                    attrName = oldAttrName;
+                    //标明是否必填
+                    if (attrList[i].required) {
+                        attrName = '<span class="field-need">*</span>' + attrName ;
+                    }
+                    var attrValue = attrList[i].attr_value.split('\n');
+                    attrElement += [
+                        '<li class="text-input-wrapper">',
+                        '<div class="text-input-field">',
+                        '<span class="ellipsis register-item-top-text field-name" title="', oldAttrName, '">', attrName, '</span>'
+                    ].join('');
+                    attrElement += '<select id="' + getAttrId + '">';
+                    for (var j = 0; j < attrValue.length; j++) {
+                        attrElement += '<option value="' + attrValue[j] + '">' + attrValue[j] + '</option>';
+                    }
+                    attrElement += '</select></div></li>';
+                    if (attrList[i].value !== '') {
+                        $("#" + getAttrId).attr('value', attrList[i].value);
+                        $("#" + getAttrId).attr("disabled","disabled");
+                    }
+                }
+            }
+        }
+        setRegestAndCompleteHtml(type, attrElement);
+        setRegestCss(type);
+}
+//设置注册或者完善信息页面表单内容
+function setRegestAndCompleteHtml(type, contentHtml) {
+    if (type === 'regest') {
+        $('#regest_user_form > li:last-child').after(contentHtml);
+    } else if (type === 'complete') {
+        $('#complete_user_form > li:last-child').after(contentHtml);
+    } else if (type === 'completeInfo') {
+        $('#complete_user_info > li:last-child').after(contentHtml);
+    }
+    //动态生成信息项之后为信息项设置默认值
+    setRegestDefaultValue(type);
+}
+//动态生成信息项后为信息项设置默认值
+function setRegestDefaultValue (type) {
+    var infoData = g_infoback;
+    var attrs = infoData.attr_list;
+
+    //对组默认值进行处理
+    
+    var remainAttrs = [];
+    for (var i = 0; i < attrs.length; i++) {
+        //先将内置的手机号码和邮箱账号的提取出来
+        if (attrs[i].build_in && attrs[i].attr === 'phone') {
+            hasBuildPhone = true;
+        } else if (attrs[i].build_in && attrs[i].attr === 'mail') {
+            hasBuildEmail = true;
+        } else {
+            //剩下的属性
+            remainAttrs.push(attrs[i]);
+        }
+        if (attrs[i].attr === 'phone') {
+            var attrId = type + '_phone_attr';
+            if (attrs[i].value !== "") {
+                $("#" + attrId).attr("value", attrs[i].value);
+                $("#" + attrId).attr("disabled", "disabled");
+            } else if (attrs[i].value_default !== "") {
+                $("#" + attrId).attr("value", attrs[i].value_default);
+                $("#" + attrId).attr("disabled", false);
+            }
+        } else if (attrs[i].attr === 'mail') {
+            var attrId = type + '_mail_attr';
+            if (attrs[i].value !== "") {
+                $("#" + attrId).attr("value", attrs[i].value);
+                $("#" + attrId).attr("disabled", "disabled");
+            } else if (attrs[i].value_default !== "") {
+                $("#" + attrId).attr("value", attrs[i].value_default);
+                $("#" + attrId).attr("disabled", false);
+            }
+        } else {
+            if (attrs[i].value !== '') {
+                $('#' + type + '_' + attrs[i].id + '_attr').attr("value", attrs[i].value);
+                $('#' + type + '_' + attrs[i].id + '_attr').attr("disabled", "disabled");
+            } else if (attrs[i].value_default !== '') {
+                $('#' + type + '_' + attrs[i].id + '_attr').attr("value", attrs[i].value_default);
+                $('#' + type + '_' + attrs[i].id + '_attr').attr("disabled", false);
+            }
+        }
+        
+    }
+
+}
+//对注册页面和完善信息页面进行事件绑定和样式调整
+//在此处增加对注册页面和完善信息页面的页面校验
+//1.用户名失去焦点----发请求校验该用户名是否注册
+//2.手机号失去焦点----发请求校验该手机号码是否激活
+//3.邮箱失去焦点-----a.前端校验邮箱输入格式b.发请求校验该邮箱是否激活
+//4.密码失去焦点-------本地校验a.密码格式
+//5.确认密码失去焦点-----本地校验 a.密码格式 b.两次密码是否输入一致
+//6.所有输入框失去焦点时----本地校验，是否必填
+function setRegestCss(type) {
+    //处理页面基本失去焦点样式逻辑
+    var li;
+    if (type === 'regest') {
+        li = $(".register-user ul li");
+    } else if (type === 'complete') {
+        li = $(".complete-user ul li");
+    } else if (type === 'completeInfo') {
+        li = $(".complete-user-info ul li");
+    }
+    var input;
+    if (type === 'regest') {
+        input = $(".register-user ul li.password input");
+    } else if (type === 'complete') {
+        input = $(".complete-user ul li.password input");
+    } else if (type === 'completeInfo') {
+        input = $(".complete-user-info ul li.password input");
+    }
+    var li_hover = "li_hover";
+    var li_press = "li_press";
+    if (type === 'regest') {
+        phone_input = $("#regest_mobile_attr");
+        email_input = $("#regest_email_attr");
+    } else {
+        phone_input = $("#complete_mobile_attr");
+        email_input = $("#complete_email_attr");
+    }
+
+    /*聚焦*/
+    $(".focus").focus();
+    /*选中*/
+    $(input).click(function() {
+        $(this).select();
+    });
+
+    //提示
+    var inputs;
+    if (type === 'regest') {
+        inputs = $(".register-user .input");
+    } else if (type === 'complete') {
+        inputs = $(".complete-user .input");
+    } else if (type === 'completeInfo') {
+        inputs = $(".complete-user-info .input");
+    }
+    var showLabel = function(opacity) {
+        var v = this.value;
+        if (this.type !== "password") {
+            v = $.trim(v);
+        }
+        if (v === '') {
+            $(this).siblings('label').show();
+            $(this).siblings('label').css('opacity', opacity);
+        } else {
+            $(this).siblings('label').hide();
+        }
+    }
+
+    inputs.bind('focus', function() {
+        showLabel.call(this, 0.5);
+    }).bind('keydown', function() {
+        $(this).siblings('label').hide();
+    }).bind('blur', function() {
+        var v = this.value;
+        if (this.type !== "password") {
+            v = $.trim(v);
+        }
+        if (v === '') {
+            this.value = v;
+        }
+        showLabel.call(this, 1);
+    });
+    setTimeout(function() {
+        $.each(inputs, function(index, item) {
+            if ($.trim(this.value) !== '') {
+                $(item).siblings('label').css('opacity', 0);
+            }
+        });
+    }, 800);
+
+    if (!/(Mobile|Android|Windows Phone)/.test(navigator.userAgent)) {
+        /*悬停与聚焦后效果*/
+        li.hover(function() {
+            $(this).addClass(li_hover);
+        }, function() {
+            $(this).removeClass(li_hover);
+        });
+    }
+
+    inputs.each(function() {
+        $(this).focus(function() {
+            $(this).parent().addClass(li_press);
+        });
+        $(this).blur(function() {
+            //处理输入框失去焦点的逻辑
+            dealInputBlurAction($(this));
+            $(this).parent().removeClass(li_press);
+        });
+    });
+}
+//处理注册和完善信息页面输入框失去焦点的逻辑
+function dealInputBlurAction(dom) {
+    var domId = dom[0].id,
+        type = domId.split('_')[0],
+        domValue = dom.val(),
+        formid,
+        domReg = /^[^`~!#$%^&*()+=\\|{};:"',/<>?]*$/;
+    
+    formid = setRegestType(type);
+    if ((domId !== 'regest_password' && domId !== 'regest_password_confirm')&& !domReg.test(domValue)) {
+        js_alert(formid, (dom.attr('mode-name') || '') + _('不能输入^[^`~!#$%^&*()+=\\|{};:\"\',/<>?]*$等特殊字符'));
+        return;
+    }
+    switch (domId) {
+        // case 'regest_username':
+            // checkPhoneEmailUserVal(type, "user", domValue);
+            // break;
+        // case 'regest_phone_attr':
+            // checkPhoneEmailUserVal(type, "mobile", domValue);
+            // break;
+        // case 'regest_mail_attr':
+            // if (typeof($('#' + type + 'DomainList').val()) != 'undefined') {
+                // domValue = domValue + $('#' + type + 'DomainList').val();
+            // }
+            // checkPhoneEmailUserVal(type, "email", domValue);
+            // break;
+        case 'regest_password_confirm':
+            //校验密码长度
+            var regPwd = $("#regest_password").val();
+            //校验两次密码输入是否一致
+            if (domValue !== regPwd && type === 'regest') {
+                js_alert("mode_regestUser", _("确认密码不一致！"));
+                return;
+            }
+        case 'regest_password':
+            if (type === 'regest') {
+                if (!domValue) {
+                    js_alert("mode_regestUser", _("密码不能为空"));
+                    return;
+                }
+                if (!validateRegestPasswordStrength('mode_regestUser', true)) {
+                    return;
+                }
+            }
+            js_alert("mode_regestUser", "");
+            break;
+
+        // case 'complete_username':
+            // checkPhoneEmailUserVal(type, "user", domValue);
+            // break;
+        // case 'complete_phone_attr':
+            // checkPhoneEmailUserVal(type, "mobile", domValue);
+            // break;
+        // case 'complete_mail_attr':
+            // if (typeof($('#' + type + 'DomainList').val()) != 'undefined') {
+                // domValue = domValue + $('#' + type + 'DomainList').val();
+            // }
+            // checkPhoneEmailUserVal(type, "email", domValue);
+            // break;
+
+        // case 'completeInfo_phone_attr':
+            // checkPhoneEmailUserVal(type, "mobile", domValue);
+            // break;
+        // case 'completeInfo_mail_attr':
+            // if (typeof($('#' + type + 'DomainList').val()) != 'undefined') {
+                // domValue = domValue + $('#' + type + 'DomainList').val();
+            // }
+            // checkPhoneEmailUserVal(type, "email", domValue);
+            // break;
+
+        default:
+            break;
+    }
+}
+//校验注册页面的密码强度
+function validateRegestPasswordStrength (formid, isFouce) {
+    var user = $id("regest_username").value.toLowerCase();
+    var pwd = $id("regest_password").value;
+    var pwd1 = $id("regest_password_confirm").value;
+    formid = formid || 'mode_changePwd';
+    if (!isFouce && !pwd) {
+        js_alert(formid, _("密码不能为空"));
+        return false;
+    }
+    if (g_pstrength.noequalname) {
+        if (user && pwd == user) {
+            js_alert(formid, _("密码不能等于用户名"));
+            return false;
+        }
+    }
+    if (!isFouce && pwd && pwd1 !== pwd) {
+        js_alert(formid, _("确认密码不一致！"));
+        return false;
+    }
+    if (g_pstrength.limit && g_pstrength.limit.enable && g_pstrength.limit.minlen > 1) {
+        if (pwd.length < g_pstrength.limit.minlen) {
+            js_alert(formid, _("密码最小长度为") + g_pstrength.limit.minlen + _("个字符"));
+            return false;
+        }
+    } else if (pwd.length > 38) {
+        js_alert(formid, _("密码不能超过38个字符"));
+        return false;
+    }
+    if (g_pstrength.must.enable) {
+        if (g_pstrength.must.num && pwd.search(/\d/) == -1) {
+            js_alert(formid, _("密码必须包含数字"));
+            return false;
+        }
+        if (g_pstrength.must.alph && pwd.search(/[A-Za-z]/) == -1) {
+            js_alert(formid, _("密码必须包含字母"));
+            return false;
+        }
+        if (g_pstrength.must.special && pwd.search(/[!@#\$%\^&\*\(\)]/) == -1) {
+            js_alert(formid, _("密码必须包含特殊字符（shift+数字）"));
+            return false;
+        }
+    }
+    return true;
+}
+//会议室二维码pc端获取动态的信息项的函数，组装成表单
+function getMtQrcodeSysFields() {
+    var qcid = $("#mtqrcode_id").val();
+    var url = '/ac_portal/mt_infoitem.html?' + "&qcid=" + qcid;
+    $.ajax({
+        type: 'GET',
+        url: url,
+        success: function(json) {
+            // var json = json_decode(json);
+            if (json.success) {
+                if(json.info_item && json.info_item.length > 0){
+                    activatePage("mode_mtqrcode_info");
+                    successFn(json);
+                }else {
+                    // 没有输入项直接登录
+                    submitMtQrcodeInfo();
+                }
+            } else {
+                error(json.msg || _("获取信息项失败"));
+            }
+        },
+        error: function(json) {
+            error(_("网络异常"));
+            //js_alert("mode_qrcode", _("认证失败"));
+        }
+    });
+
+    function error(msg) {
+        var formid = "mode_mtqrcode_info";
+        js_alert(formid, msg);
+    }
+
+    function successFn(json) {
+        var data = json.info_item;
+        var type = 'mtqrcode';
+        // 复制返回的数据用于提交时使用
+        g_infoback_mtqrcode = json.info_item;
+        $("#mode_mtqrcode_info_content").empty();
+
+        var attrElement = []; //对属性列表中的属性进行遍历
+        var getAttrId;
+        for (var i = 0; i < data.length; i++) {
+            getAttrId = type + '_' + data[i].id + '_attr';
+            var oldAttrName = htmlEncode(data[i].name);
+            var attrName = oldAttrName;
+            if (data[i].request) {
+                attrName = '<span class="field-need">*</span>' + attrName ;
+            }
+            var id = data[i].id;
+            var fixMobileCodeId = type + "_sms_code";
+
+
+            if (id === 'phone') {
+                if (json.sms_enable) {
+                    attrElement += [
+                        '<li class="text-input-wrapper">',
+                        '<div class="text-input-field ">',
+                        '<span class="ellipsis register-item-top-text field-name" title="', oldAttrName, '">', attrName, '</span>',
+                        '<label class="ellipsis txt_default " for="', getAttrId, '">请输入', oldAttrName, '</label>',
+                        '<input id="', getAttrId, '" type="text" name="', getAttrId, '" mode-name="' + oldAttrName + '" class="input" />',
+                        '</div>',
+                        '</li>'
+                    ].join('');
+                    //如果sms_enable为true,则在手机号属性后加获取验证码验证框,点击后进行获取验证码的操作
+                    attrElement += [
+                        '<li class="text-input-wrapper">',
+                        '<div class="text-input-field ">',
+                        '<span class="ellipsis register-item-top-text field-name" title="短信验证码">短信验证码</span>',
+                        '<label class="ellipsis txt_default sms-pass-label" for="', fixMobileCodeId, '">请输入验证码</label>',
+                        '<input id="', fixMobileCodeId, '" name="smspass" mode-name="' + oldAttrName + '" class="input sms-pass" value="" type="text"/>',
+                        '<input id="', getAttrId, '_getSmsCodeBtn" onclick="return onGetMtQrcodeInfoCode();" class="button get-pass-code" type="button" value="获取验证码"/>',
+                        '</div>',
+                        '</li>'
+                    ].join('');
+                } else {
+                    attrElement += [
+                        '<li class="text-input-wrapper">',
+                        '<div class="text-input-field ">',
+                        '<span class="ellipsis register-item-top-text field-name" title="', oldAttrName, '">', attrName, '</span>',
+                        '<label class="ellipsis txt_default" for="', getAttrId, '">请输入', oldAttrName, '</label>',
+                        '<input id="', getAttrId, '" name="', getAttrId, '" type="text" mode-name="' + oldAttrName + '" class="input" />',
+                        '</div>',
+                        '</li>'
+                    ].join('');
+                }
+
+            } else {
+                if (data[i].type === 'text') {
+                    attrElement += [
+                        '<li class="text-input-wrapper">',
+                        '<div class="text-input-field ">',
+                        '<span class="ellipsis register-item-top-text field-name" title="', oldAttrName, '">', attrName, '</span>',
+                        '<label class="ellipsis txt_default" for="', getAttrId, '">请输入', oldAttrName, '</label>',
+                        '<input id="', getAttrId, '" name="', getAttrId, '" type="text" mode-name="' + oldAttrName + '" class="input" />',
+                        '</div>',
+                        '</li>'
+                    ].join('');
+                } else {
+                    var attrValue = data[i].attr_value.split('\n');
+                    var attrName = data[i].name;
+
+                    attrElement += '<li class="text-input-wrapper">' +
+                        '<div class="text-input-field ">' +
+                        '<span class="ellipsis register-item-top-text  field-name" title="'+ oldAttrName+ '">'+ attrName+ '</span>' +
+                        '<select id="' + getAttrId + '">';
+                    for (var j = 0; j < attrValue.length; j++) {
+                        attrElement += '<option value="' + attrValue[j] + '">' + attrValue[j] + '</option>';
+                    }
+                    attrElement += '</select></div></li>';
+                }
+            }
+        }
+        setMtQrcodeInfoHtml(attrElement);
+        setMtQrcodeInfoCss(type, data);
+    }
+}
+//设置会议室二维码界面输入字段的限制
+function setMtQrcodeInfoCss(type, data) {
+    //处理页面基本失去焦点样式逻辑
+    var li = $(".mtqrcode-info .login_operate ul li");
+    var input = $(".mtqrcode-info .login_operate ul li.password input");
+    var li_hover = "li_hover";
+    var li_press = "li_press";
+
+    /*聚焦*/
+    $(".focus").focus();
+    /*选中*/
+    $(input).click(function() {
+        $(this).select();
+    });
+
+    //提示
+    var inputs = $('.mtqrcode-info .login_operate .input');
+    var showLabel = function(opacity) {
+        var v = this.value;
+        if (this.type !== "password") {
+            v = $.trim(v);
+        }
+        if (v === '') {
+            $(this).siblings('label').show();
+            $(this).siblings('label').css('opacity', opacity);
+        } else {
+            $(this).siblings('label').hide();
+        }
+    }
+
+    inputs.bind('focus', function() {
+        showLabel.call(this, 0.5);
+    }).bind('keydown', function() {
+        $(this).siblings('label').hide();
+    }).bind('blur', function() {
+        var v = this.value;
+        if (this.type !== "password") {
+            v = $.trim(v);
+        }
+        if (v === '') {
+            this.value = v;
+        }
+        showLabel.call(this, 1);
+    });
+    setTimeout(function() {
+        $.each(inputs, function(index, item) {
+            if ($.trim(this.value) !== '') {
+                $(item).siblings('label').css('opacity', 0);
+            }
+        });
+    }, 800);
+
+    if (!/(Mobile|Android|Windows Phone)/.test(navigator.userAgent)) {
+        /*悬停与聚焦后效果*/
+        li.hover(function() {
+            $(this).addClass(li_hover);
+        }, function() {
+            $(this).removeClass(li_hover);
+        });
+    }
+
+    inputs.each(function() {
+        $(this).focus(function() {
+            $(this).parent().addClass(li_press);
+        });
+        $(this).blur(function() {
+            //处理输入框失去焦点的逻辑
+            // dealInputBlurAction($(this));
+            var id = this.id.split('_')[1];
+            for (var i = 0; i < data.length; i++) {
+                if (data[i].id === id) {
+                    if (data[i].request) {
+                        if (this.value === "") {
+                            js_alert("mode_mtqrcode_info", data[i].name+_("该字段不能为空"));
+                            $("#mtqrcode_info_btn").attr("disabled", "disabled");
+                        } else {
+                            var domReg = /^[^`~!#$%^&*()+=\\|{};:"',/<>?]*$/;
+                            if (!domReg.test(this.value)) {
+                                js_alert("mode_mtqrcode_info", _('不能输入^[^`~!#$%^&*()+=\\|{};:\"\',/<>?]*$等特殊字符'));
+                                return;
+                            } else {
+                                js_alert("mode_mtqrcode_info", "");
+                                $("#mtqrcode_info_btn").attr("disabled", false);
+                            }
+                        }
+                    }
+                }
+            }
+            $(this).parent().removeClass(li_press);
+        });
+    });
+    
+}
+//将会议室二维码生成的信息项的节点显示在页面上
+function setMtQrcodeInfoHtml(contentHtml) {
+    $('#mode_mtqrcode_info_content').html(contentHtml);
+    setMtQrcodeDefaultValue();
+}
+//会议室二维码信息项默认值处理
+function setMtQrcodeDefaultValue () {
+    var attrs = g_infoback_mtqrcode;
+    var type = 'mtqrcode';
+    for (var i = 0; i < attrs.length; i++) {
+        
+        if (attrs[i].default_value !== '') {
+            $('#' + type + '_' + attrs[i].id + '_attr').attr("value", attrs[i].default_value);
+        }
+    }
+}
+//访客二维码获取动态的信息项的函数，组装成表单
+function getQrcodeSysFields() {
+    var qrcsrv = getUrlParam('qrcsrv');
+    var url = '/ac_portal/qr_infoitem.html?' + "&qrcsrv=" + qrcsrv;
+    $.ajax({
+        type: 'GET',
+        url: url,
+        success: function(json) {
+            // var json = json_decode(json);
+            if (json.success) {
+                successFn(json);
+            } else {
+                error(json.msg || _("获取信息项失败"));
+            }
+        },
+        error: function(json) {
+            error(_("网络异常"));
+        }
+    });
+
+    function error(msg) {
+        var formid = "mode_qrcode_info";
+        js_alert(formid, msg);
+    }
+
+    function successFn(json) {
+        var data = json.info_item;
+        var type = 'qrcode';
+        // 复制返回的数据用于提交时使用
+        g_infoback_qrcode = json.info_item;
+        $("#mode_qrcode_info_content").empty();
+
+        var attrElement = []; //对属性列表中的属性进行遍历
+        var getAttrId;
+        for (var i = 0; i < data.length; i++) {
+            var attrName = htmlEncode(data[i].name);
+            var oldAttrName = attrName;
+            if (data[i].request) {
+                attrName = '<span class="field-need">*</span>' + attrName;
+            }
+            var id = data[i].id;
+            getAttrId = type + '_' + id + '_attr';
+
+            if (data[i].type === 'text') {
+                attrElement += [
+                    '<li class="text-input-wrapper">',
+                    '<div class="text-input-field ">',
+                    '<span class="ellipsis  register-item-top-text field-name" title="', oldAttrName, '">', attrName, '</span>',
+                    '<label class="ellipsis txt_default" for="', getAttrId, '">请输入', oldAttrName, '</label>',
+                    '<input id="', getAttrId, '" type="text" class="input" />',
+                    '</div>',
+                    '</li>'
+                ].join('');
+            } else {
+                var attrValue = data[i].attr_value.split('\n');
+                attrElement += '<li class="text-input-wrapper">' +
+                    '<div class="text-input-field ">'+
+                    '<span class="ellipsis  register-item-top-text field-name" title="'+ oldAttrName+ '">'+ attrName+ '</span>' +
+                    '<select id="' + getAttrId + '" style="height:48px;width:312px;">';
+                for (var j = 0; j < attrValue.length; j++) {
+                    attrElement += '<option value="' + attrValue[j] + '">' + attrValue[j] + '</option>';
+                }
+                attrElement += '</select></div></li>';
+            }
+
+        }
+        setQrcodeInfoHtml(attrElement);
+        setQrcodeInfoCss(type, data);
+    }
+}
+//设置访客二维码界面输入字段的限制
+function setQrcodeInfoCss(type, data) {
+    //处理页面基本失去焦点样式逻辑
+    var li = $(".qrcode-info .login_operate ul li");
+    var input = $(".mtqrcode-info .login_operate ul li.password input");
+    var li_hover = "li_hover";
+    var li_press = "li_press";
+
+    /*聚焦*/
+    $(".focus").focus();
+    /*选中*/
+    $(input).click(function() {
+        $(this).select();
+    });
+
+    //提示
+    var inputs = $('.qrcode-info .login_operate .input');
+    var showLabel = function(opacity) {
+        var v = this.value;
+        if (this.type !== "password") {
+            v = $.trim(v);
+        }
+        if (v === '') {
+            $(this).siblings('label').show();
+            $(this).siblings('label').css('opacity', opacity);
+        } else {
+            $(this).siblings('label').hide();
+        }
+    }
+
+    inputs.bind('focus', function() {
+        showLabel.call(this, 0.5);
+    }).bind('keydown', function() {
+        $(this).siblings('label').hide();
+    }).bind('blur', function() {
+        var v = this.value;
+        if (this.type !== "password") {
+            v = $.trim(v);
+        }
+        if (v === '') {
+            this.value = v;
+        }
+        showLabel.call(this, 1);
+    });
+    setTimeout(function() {
+        $.each(inputs, function(index, item) {
+            if ($.trim(this.value) !== '') {
+                $(item).siblings('label').css('opacity', 0);
+            }
+        });
+    }, 800);
+
+    if (!/(Mobile|Android|Windows Phone)/.test(navigator.userAgent)) {
+        /*悬停与聚焦后效果*/
+        li.hover(function() {
+            $(this).addClass(li_hover);
+        }, function() {
+            $(this).removeClass(li_hover);
+        });
+    }
+
+    inputs.each(function() {
+        $(this).focus(function() {
+            $(this).parent().addClass(li_press);
+        });
+        $(this).blur(function() {
+            //处理输入框失去焦点的逻辑
+            // dealInputBlurAction($(this));
+            var id = this.id.split('_')[1];
+            for (var i = 0; i < data.length; i++) {
+                if (data[i].id === id) {
+                    if (data[i].request) {
+                        if (this.value === "") {
+                            js_alert("mode_qrcode_info", data[i].name + _('不能为空'));
+                            return;
+                        } else {
+                            var domReg = /^[^`~!#$%^&*()+=\\|{};:"',/<>?]*$/;
+                            if (!domReg.test(this.value)) {
+                                js_alert("mode_qrcode_info", _('不能输入^[^`~!#$%^&*()+=\\|{};:\"\',/<>?]*$等特殊字符'));
+                                return;
+                            } else {
+                                js_alert("mode_qrcode_info", "");
+                            }
+                        }
+                    }
+                }
+            }
+            $(this).parent().removeClass(li_press);
+        });
+    });
+}
+//将生成的信息项的节点显示在页面上
+function setQrcodeInfoHtml(contentHtml) {
+    $('#mode_qrcode_info_content').html(contentHtml);
+    setQrcodeDefaultValue();
+}
+//访客二维码信息项默认值处理
+function setQrcodeDefaultValue () {
+    var attrs = g_infoback_qrcode;
+    var type = 'qrcode';
+    for (var i = 0; i < attrs.length; i++) {
+        if (attrs[i].default_value !== '') {
+            $('#' + type + '_' + attrs[i].id + '_attr').attr("value", attrs[i].default_value);
+        }
+    }
+}
+
+
+//切换忘记密码步骤
+function changeStep(num) {
+    var formID = "mode_forgetPwd";
+    var forgetFirstStep = $("#mode_forgetPwd .first-step"),
+        forgetSecondStep = $("#mode_forgetPwd .second-step"),
+        forgetNotBindStep = $("#mode_forgetPwd .notbind-step");
+    var stepsArr = [forgetFirstStep, forgetSecondStep, forgetNotBindStep];
+    if (num === 1) {
+        if ($("#find_pwd_username").val() === "") {
+            js_alert(formID, _("用户名不能为空"));
+            return false;
+        } else if ($("#find_pwd_code").val() === "") {
+            js_alert(formID, _("请输入验证码"));
+            return false;
+        } else {
+            js_alert(formID, "");
+            onForgetFirstStep(stepsArr, num);
+        }
+    } else if (num === 0) {
+        for (var i = 0; i < stepsArr.length; i++) {
+            if (i === num) {
+                stepsArr[i].show();
+            } else {
+                stepsArr[i].hide();
+            }
+        }
+    }
+
+}
+
+//访客二维码切换步骤
+function changeQrcodeStep(num) {
+    var formID = "mode_forgetPwd";
+    var qrcodeFirstStep = $("#mode_qrcode_info .qrcode-first-step"),
+        qrcodeSecondStep = $("#mode_qrcode_info .qrcode-second-step");
+    var stepsArr = [qrcodeFirstStep, qrcodeSecondStep];
+    for (var i = 0; i < stepsArr.length; i++) {
+        if (i === num) {
+            stepsArr[i].show();
+        } else {
+            stepsArr[i].hide();
+        }
+    }
+}
+//访客二维码页面信息项至扫码跳转步骤
+function moveToQrcodeStep(step) {
+    switch (step) {
+        case 0:
+        default:
+            changeQrcodeStep(0);
+            break;
+        case 1:
+            submitQrcodeInfoItem('qrcode'); //提交信息项
+            break;
+    }
+}
+//忘记密码页面跳转步骤
+function moveToStep(step) {
+    $("#forgetPwd_submitBtn").removeAttr("disabled");
+    $("#forgetPwd_submitBtn").disabled = "";
+
+    switch (step) {
+        case 0:
+        default:
+            changeStep(0);
+            break;
+        case 1:
+            changeStep(1);
+            setTimeout(function() {
+                $("#find_pwd_pwdcon").blur(function() {
+                    if ($("#find_pwd_pwd").val() !== $("#find_pwd_pwdcon").val()) {
+                        js_alert("mode_forgetPwd", _("两次密码输入不一致"));
+                    }
+                });
+                $("#find_pwd_pwd").blur(function() {
+                    if ($("#find_pwd_pwd").val() !== "" && $("#find_pwd_pwdcon").val() !== "") {
+                        js_alert("mode_forgetPwd", _("两次密码输入不一致"));
+                    }
+                });
+            }, 100);
+            break;
+        case 2:
+            if (g_forgetThirdToken !== "") {
+                changeStep(2);
+            }
+            break;
+        case 3:
+            changeStep(3);
+            break;
+    }
+}

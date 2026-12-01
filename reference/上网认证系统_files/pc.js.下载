@@ -1,0 +1,640 @@
+/* 
+ * To change this license header, choose License Headers in Project Properties.
+ * To change this template file, choose Tools | Templates
+ * and open the template in the editor.
+ */
+// 使用腾讯提供的API生成二维码用于微信连wifi
+function createWechatWifiQR() {
+    /*JSAPI.auth({
+        target : document.getElementById('qrcode_zone'),
+        appId : getUrlParam('appid'),
+        shopId : getUrlParam('shopid'),
+        extend : 'sangfor',
+        authUrl : "http://" + window.location.host + "/wx_wifi/index.htm?ispc=1"
+    });*/
+    //不支持微信了，用二维码假装一下
+    if (window.is_create_wechart_qrcode) {
+        return;
+    }
+    var url = create_qrcode_url('wechat');
+
+    $("#qrcode_zone").html(create_qrcode(url, "10"));
+
+    window.is_create_wechart_qrcode = true;
+}
+
+function getUrlParam(val, urlCode) {
+    var reg = new RegExp("(^|\\?|&)" + val + "=([^&#]*)(\\s|&|$|#)", "i");
+    var param = '';
+    if (reg.test(location.href)) {
+        if (urlCode || (val === 'userName' || val === 'username')) {
+            param = decodeURIComponent(RegExp.$2);
+        } else {
+            param = unescape(RegExp.$2);
+        }
+    }
+    return param;
+}
+//重写logic_new.js的js_alert提示
+// function js_alert(mode, msg) {
+//     if (mode == "mode_password") {
+//         $("#mode_password .alert_msg").html(msg);
+//     } else if (mode == "mode_changePwd") {
+//         $("#mode_changePwd .alert_msg").html(msg);
+//     } else if (mode == "mode_sms") {
+//         $("#mode_sms .alert_msg").html(msg);
+//     } else if (mode == "mode_qrcode") {
+//         $("#mode_qrcode .alert_msg").html(msg);
+//     } else if (mode == "mode_logout") {
+//         $("#mode_logout .alert_msg").html(msg);
+//     } else if (mode == "mode_disclaimer") {
+//         $("#mode_disclaimer .alert_msg").html(msg);
+//     } else if (mode == "mode_freeauth") {
+//         $("#mode_freeauth .alert_msg").html(msg);
+//     }
+// };
+
+//等比缩放
+function imageRadio(that) {
+    var bodyWidth = $("body").width(),
+        bodyHeight = $("body").height(),
+        imgWidth = that.width,
+        imgHeight = that.height,
+        bodyRatio = bodyWidth / bodyHeight,
+        ratio = imgWidth / imgHeight;
+
+    if (bodyRatio > ratio) {
+        that.width = bodyWidth; //以宽为标准
+        that.height = bodyWidth / ratio;
+    } else {
+        that.width = bodyHeight * ratio; //以高为标准
+        that.height = bodyHeight;
+    }
+}
+
+//实现背景图填充功能
+function fullAd() {
+    var html = "";
+    for (var i = 0; i < g_adItems.length; i++) {
+        if (g_adItems[i].url) {
+            html += '<a href="' + g_adItems[i].url + '"><img src="' + g_adItems[i].src + '" /></a>';
+        } else {
+            html += '<a><img src="' + g_adItems[i].src + '" /></a>';
+        }
+    }
+
+    $("#sld-custom").html(html);
+
+    $("#sld-custom").find("img").each(function(i) {
+        this.onload = function() {
+            imageRadio(this);
+        }
+    });
+
+    $(window).resize(function() {
+        $("#sld-custom").find("img").each(function(i) {
+            imageRadio(this);
+        });
+    });
+}
+//显示微信
+function showWechatImg(type) {
+    var h = $(document).height();
+    var w = $(document).width();
+    var navStr = navigator.userAgent.toLowerCase(),
+        isIE = navStr.indexOf("msie") > 0,
+        isIE8 = navStr.indexOf("msie 8") > 0,
+        isIE7 = navStr.indexOf("msie 7") > 0,
+        isIE6 = navStr.indexOf("msie 6") > 0;
+    if (isIE8 || isIE8 || isIE6) {
+        h = h - 10;
+    }
+
+    // 微信连wifi需生成二维码
+    if (type === 'wifi') {
+        createWechatWifiQR();
+    }
+
+    $('#statement_' + type).height(h);
+    $('#statement_' + type).fadeIn('fast');
+}
+/*
+     根据参数是否有appId来控制显示那种微信认证方式
+ */
+function syncWechatDiv() {
+    var appId = getUrlParam('appId'),
+        $wechat = $('#mode_wechat'),
+        $qrcode = $wechat.find('.wechat_qrcode'),
+        $account = $wechat.find('.wechat_account'),
+        $wifi = $wechat.find('.wechat_wifi'),
+        $real_wifi = $wechat.find('.statement-content');
+
+    if (appId) {
+        $account.hide();
+        $wechat.css('paddingTop', '20px');
+        createWechatWifiQR();
+    } else {
+        $real_wifi.hide();
+    }
+
+    $qrcode.hide();
+    $wifi.hide();
+}
+
+//显示免责声明
+function showDisclaimer() {
+    var h = $(document).height();
+    var w = $(document).width();
+    var navStr = navigator.userAgent.toLowerCase(),
+        isIE = navStr.indexOf("msie") > 0,
+        isIE8 = navStr.indexOf("msie 8") > 0,
+        isIE7 = navStr.indexOf("msie 7") > 0,
+        isIE6 = navStr.indexOf("msie 6") > 0;
+    if (isIE8 || isIE8 || isIE6) {
+        h = h - 10;
+    }
+    $('#statement').height(h);
+    if (g_ismobile) {
+        if (isIE8 || isIE6) {
+            w = w - 21;
+        } else if (isIE7) {
+            w = w;
+        } else if (isIE) {
+            w = w - 16;
+        }
+
+        $('#statement').width(w);
+    }
+    $('#statement').fadeIn('fast');
+}
+
+function hideDisclaimer() {
+    $('.uplayer').fadeOut('fast');
+}
+function hideWechatImg(type) {
+    $('#statement_' + type).fadeOut('fast');
+}
+/*
+ 根据参数是否有appId来控制显示那种微信认证方式
+ */
+function syncWechatDiv() {
+    var appId = getUrlParam('appId'),
+        $wechat = $('#mode_wechat'),
+        $qrcode = $wechat.find('.wechat_qrcode'),
+        $account = $wechat.find('.wechat_account'),
+        $wifi = $wechat.find('.wechat_wifi'),
+        $real_wifi = $wechat.find('.statement-content');
+
+    if (appId) {
+        $account.hide();
+        createWechatWifiQR();
+    } else {
+        $real_wifi.hide();
+    }
+
+    $qrcode.hide();
+    $wifi.hide();
+}
+//初始化页面，这个函数只会运行一次(定制不用改动)
+function initPage() {
+    initChangeTabMethod();
+    var type = getUrlParam("type"),
+        firstTab = '';
+    var username = getUrlParam("username");
+
+    var policy = getUrlParam("policy");
+    var policyType = getUrlParam("policy_type");
+    var errorMsg = getUrlParam("errorMsg");
+    //重定向到完善信息页面
+    if (policy && policyType === "terminal") {
+        activatePage("completeUserIndex", username);
+    } else {
+        activatePage(type, username, true, errorMsg);
+        initTabs();
+    }
+
+    //初始化查看流量信息的url
+    // $id("flux").href = "https://" + document.domain + "/cgi-bin/showflux.cgi?user=" + encodeURIComponent(username);
+
+    if (window.top.location.search.indexOf('is_preview') === -1) {
+        initPstrength();
+    }
+    //初始化oauth认证的链接，包括 qywechat/dingtalk/moa/facebook/line/twitter/gmail/cas/第三方
+    initOauthLink();
+    //如果认证方式包含other_oauth即第三方oauth认证时，提前获取图片的base64编码
+    initOtherOauthIcon();
+}
+//初始化oauth认证的链接
+function initOauthLink() {
+    $("#oauth_gmail_hidden_a").click = function() {
+        openHref("http://" + document.domain + "/ac_portal/get_auth_url?auth_type=gmail");
+    }
+    $('.oauth-icon-wrap').each(function() {
+        if ($(this).attr("mode-type") !== "cas") {
+            $(this).click(function() {
+                openHref("http://" + document.domain + "/ac_portal/get_auth_url?auth_type=" + $(this).attr("mode-type"));
+            });
+        } else {
+            $(this).click(function() {
+                openHref(decodeURIComponent(getUrlParam("cas_url")));
+            });
+        }
+
+    });
+
+}
+
+function createQrcode() {
+    if (window.is_create_qrcode) {
+        return false;
+    }
+    var url = create_qrcode_url();
+
+    $("#qrcodeImg").html(create_qrcode(url, "10"));
+    //访客二维码填写信息项后的二维码与原二维码生成一致
+    $("#qrcodeImgInfo").html(create_qrcode(url, "10"));
+
+    window.is_create_qrcode = true;
+}
+$(document).ready(function() {
+    initPage();
+});
+(function($) {
+    $(document).ready(function() {
+        function js_alert(divid, msg, noEncode, jump) {
+            var msg_box = $("#" + divid + " .login_box_msg");
+            if (msg == "") {
+                if (/MQQBrowser/.test(navigator.userAgent)) {
+                    msg_box.hide();
+                } else {
+                    msg_box.slideUp();
+                }
+
+            } else {
+                if (/MQQBrowser/.test(navigator.userAgent)) {
+                    msg_box.show();
+                } else {
+                    msg_box.slideDown();
+                }
+
+            }
+            var tip = msg;
+            if (!noEncode) {
+                msg = htmlEncode(msg);
+            }
+            msg_box.find("dd").attr('title', tip).html(msg + (jump || ''));
+        }
+
+        window.js_alert = js_alert;
+
+        // JavaScript Document
+        $(document).ready(function() {
+            login_operate();
+            btn();
+            //输入框大小写提示
+            $(":password").keypress(detectCapsLock);
+            //输入框回车提交
+            $("input").keyup(onInputKeyUp);
+        });
+        //输入框
+        function login_operate() {
+            var li = $(".login_operate ul li");
+            var input = $(".login_operate ul li.password input");
+            var li_hover = "li_hover";
+            var li_press = "li_press";
+            var phone_input = $(".phone input");
+            var sms_input = $(".sms input");
+            var username_input = $(".username input");
+            var password_input = $(".password input");
+            var password_input_new = $(".password_new input");
+            var password_input_n = $(".password_n input");
+
+            /*聚焦*/
+            $(".focus").focus();
+            /*选中*/
+            $(input).click(function() {
+                $(this).select();
+            });
+
+            //提示
+            var inputs = $('.input');
+            var showLabel = function(opacity) {
+                var v = this.value;
+                if (this.type !== "password") {
+                    v = $.trim(v);
+                }
+                if (v === '') {
+                    $(this).siblings('label').show();
+                    $(this).siblings('label').css('opacity', opacity);
+                } else {
+                    $(this).siblings('label').hide();
+                }
+            }
+
+            inputs.bind('focus', function() {
+                showLabel.call(this, 0.5);
+            }).bind('keydown', function() {
+                $(this).siblings('label').hide();
+            }).bind('blur', function() {
+                var v = this.value;
+                if (this.type !== "password") {
+                    v = $.trim(v);
+                }
+                if (v === '') {
+                    this.value = v;
+                }
+                showLabel.call(this, 1);
+            });
+            setTimeout(function() {
+                $.each(inputs, function(index, item) {
+                    if ($.trim(this.value) !== '') {
+                        $(item).siblings('label').css('opacity', 0);
+                    }
+                });
+            }, 800);
+
+            if (!/(Mobile|Android|Windows Phone)/.test(navigator.userAgent)) {
+                /*悬停与聚焦后效果*/
+                li.hover(function() {
+                    $(this).addClass(li_hover);
+                }, function() {
+                    $(this).removeClass(li_hover);
+                });
+            }
+            $(".sms_go").hover(function() {
+                $(this).removeClass(li_hover);
+            });
+
+            $(phone_input).focus(function() {
+                $(".phone").addClass(li_press);
+            });
+            $(phone_input).blur(function() {
+                $(".phone").removeClass(li_press);
+            });
+
+            $(sms_input).focus(function() {
+                $(".sms").addClass(li_press);
+            });
+            $(sms_input).blur(function() {
+                $(".sms").removeClass(li_press);
+            });
+
+            $(username_input).focus(function() {
+                $(".username").addClass(li_press);
+            });
+            $(username_input).blur(function() {
+                $(".username").removeClass(li_press);
+            });
+
+            $(password_input).focus(function() {
+                $(".password").addClass(li_press);
+            });
+            $(password_input).blur(function() {
+                $(".password").removeClass(li_press);
+            });
+
+            $(password_input_new).focus(function() {
+                $(".password_new").addClass(li_press);
+            });
+            $(password_input_new).blur(function() {
+                $(".password_new").removeClass(li_press);
+            });
+
+            $(password_input_n).focus(function() {
+                $(".password_n").addClass(li_press);
+            });
+            $(password_input_n).blur(function() {
+                $(".password_n").removeClass(li_press);
+            });
+
+        };
+        //按钮
+        function btn() {
+            var btn = $(".login_btn");
+            $(btn).hover(function() {
+                $(this).addClass("login_btn_hover");
+            }, function() {
+                $(this).removeClass("login_btn_hover");
+            });
+            $(btn).mousedown(function() {
+                $(this).addClass("login_btn_press");
+            });
+            $(btn).mouseup(function() {
+                $(this).removeClass("login_btn_press");
+            });
+        };
+        /*检测大写锁定*/
+        function detectCapsLock(ae) {
+            var uO = ae.keyCode || ae.charCode,
+                formid = "mode_password",
+                Uc = ae.shiftKey;
+            if (this.id.indexOf("changePwd") > -1) {
+                formid = "mode_changePwd";
+            }
+            if ((uO >= 65 && uO <= 90 && !Uc) || (uO >= 97 && uO <= 122 && Uc)) {
+                js_alert(formid, "大写锁定已打开");
+            } else if ((uO >= 97 && uO <= 122 && !Uc) || (uO >= 65 && uO <= 90 && Uc)) {
+                js_alert(formid, "");
+            } else {
+                js_alert(formid, "");
+            }
+        };
+        //处理输入框回车事件
+        function onInputKeyUp(e) {
+            if (e.keyCode === 13) { //enter事件
+                var submitBtn = $("#" + this.id.split("_")[0] + "_submitBtn");
+                if (submitBtn && submitBtn.length > 0) { //sms可见 
+                    submitBtn.click();
+                    return false;
+                }
+            }
+        }
+        //兼容分辨率高低于750
+        var bodyH = $("body").height();
+        if (bodyH < 700) {
+            $(".section").css({
+                "top": "65%"
+            });
+        }
+
+        if (bodyH < 600) {
+            $(".dialog .inner").css({
+                "margin": "5% auto",
+                "width": "460px",
+                "height": "460px"
+            });
+        }
+
+        fullAd();
+
+
+        $(".slider-box").slider({
+            isEnableAd: g_lookAdEnable,
+            render: function(n) {
+                // $(".nav").hide();
+                $("#timer").show();
+                $("#signin").attr("disabled", true);
+                $("#timer b").html(n.countTime());
+            },
+            afterSwitch: function(n) {
+                $("#timer b").html(n.countTime());
+            },
+            end: function() {
+                $("#timer").hide();
+                $("#signin").attr("disabled", false);
+
+            }
+        });
+
+        //初始化如果微信认证通过；并且没有设置广告
+        // var slide = $(".slider-box").attr("data-show");
+        // var noslide = slide.toLowerCase() === "none";
+
+        // if (noslide) {
+        //     $("body").addClass("no-asense");
+        // }
+
+
+        // var url = window.location.href;
+        // if (url.indexOf("ac=wechat") !== -1) {
+        //     $(".nav").hide();
+        //     $(".active").hide();
+        //     $("#sign_wechat_access").show("fast").addClass("active");
+        // }
+
+        // //初始化微信认证方式  
+        // var w;
+        // if (getWechatType() > 1) {
+        //     $("#sign_wechat").addClass("widly");
+        // } else {
+        //     w = $("body").attr("data-wechat");
+        //     $("#sign_wechat dl").each(function(index, itm) {
+        //         var a = $(itm).attr("data-type");
+        //         if (w.indexOf(a) === -1) {
+        //             $(itm).remove();
+        //         }
+        //     });
+        // }
+
+        // //监听input keydown,blur事件
+        // var showLabel = function(opacity) {
+        //     var v = this.value;
+        //     if (this.type !== "password") {
+        //         v = $.trim(v);
+        //     }
+        //     if (v === '') {
+        //         $(this).siblings('label').show();
+        //         $(this).siblings('label').css('opacity', opacity);
+        //     } else {
+        //         $(this).siblings('label').hide();
+        //     }
+        // }
+        // $(".form p label").bind("click", function() {
+        //     $(this).siblings('input').select();
+        // });
+        // $(".form input").bind("keydown", function() {
+        //     $(this).siblings('label').hide();
+        // }).bind('blur', function() {
+        //     var v = this.value;
+        //     if (this.type !== "password") {
+        //         v = $.trim(v);
+        //     }
+        //     if (v === '') {
+        //         this.value = v;
+        //     }
+        //     showLabel.call(this, 1);
+        // });
+
+        // //隐藏显示免责声明
+        // if (!g_hasDisclaimer) {
+        //     $('.disclaimerdiv').hide();
+        // }
+
+        // //判斷sms_name是否有值
+        // if ($("#sms_name").val()) {
+        //     $("#sms_name").siblings("label").hide();
+        // }
+
+        // activatePage(getUrlParam("type"), getUrlParam("username"));
+    });
+
+    function getWechatType() {
+        var w = $("body").attr('data-wechat') || "qrscan|public";
+        return w.split("|").length;
+    }
+
+    function sliceAction(act, handler) {
+        act = act.toLowerCase();
+
+        var g = {
+            'drop': function(h) {
+                var t = h.attr("href") || h.attr('data-target');
+                $(t).slideDown("fast").addClass("active");
+
+                // 微信连wifi生成二维码
+                if (t === '#sign_wechat_wifi') {
+                    createWechatWifiQR();
+                }
+            },
+            'go': function(h) {
+                $(".section,.dialog,.steps").removeClass("active").slideUp("fast");
+                var t = h.attr("href") || h.attr('data-target');
+
+                $(t).slideDown("fast", function() {
+                    if (t === '#sign_wechat') {
+                        createWechatWifiQR();
+                    } else if (t === '#sign_qr') {
+                        createQrcode();
+                    }
+                }).addClass("active");
+
+                if ($(t).find('input')[0]) {
+                    var input = $($(t).find('input')[0])
+                    if (input.val() == '') {
+                        input.siblings('label').show();
+                    } else {
+                        input.siblings('label').hide();
+                    }
+                }
+
+                if (t === "#modi_psw") {
+                    $("#changePwd_first").html("请输入要修改的账号信息");
+                    $("#changePwd_name").attr("readOnly", false);
+                }
+            },
+            'alert': function(h) {
+                var t = h.attr("href") || h.attr('data-target');
+                $(t).show("fast").addClass("active");
+            },
+            'hide': function(h) {
+                h.parents('.section,.dialog,.steps').slideUp("fast");
+                if (h[0].tagName == "BUTTON") {
+                    $("#sms_fast_disclaimer").attr("checked",true);
+                    $("#sms_disclaimer").attr("checked", true);
+                    $("#password_disclaimer").attr("checked", true);
+                    $("#dis_disclaimer").attr("checked", true);
+                }
+                //$("a.cur").removeClass("cur");
+            },
+            'swipe': function(h) {
+                var tar = '#' + h.attr("data-target");
+                h.parents('.section,.dialog,.steps').animate({
+                    left: "-100%"
+                });
+                $(tar).show().css('left', '100%');
+                $(tar).animate({
+                    left: 0
+                });
+            },
+            'back': function(h) {
+                var tar = '#' + h.attr("data-target");
+                h.parents('.steps,.dialog,.section').removeClass("active").slideUp("fast");
+                $(tar).show("fast");
+            }
+        };
+
+        if (typeof g[act] === 'function') {
+            g[act](handler);
+        }
+    }
+})(jQuery);

@@ -1,0 +1,16 @@
+﻿const fs = require('fs');
+const vm = require('vm');
+const path = require('path');
+const root = path.resolve(__dirname, '..');
+const portal = path.join(root, 'reference', '上网认证系统_files');
+const file = fs.readdirSync(portal).find(n => n.startsWith('logic_new.js'));
+const source = fs.readFileSync(path.join(portal,file),'utf8');
+const start=source.indexOf('function do_encrypt_rc4(');
+const end=source.indexOf('\n}',start)+2;
+if(start<0 || end<2) throw new Error('Original function missing');
+const context={$:{trim:s=>String(s).replace(/^[\s\uFEFF\xA0]+|[\s\uFEFF\xA0]+$/g,'')}};
+vm.createContext(context);
+vm.runInContext(source.slice(start,end),context,{timeout:1000});
+const values=['abc123!',' 中文密码🔑 ','\t abc \uFEFF','a+b&c=%','', '  ', 'a\u0000b'];
+fs.writeFileSync(path.join(root, 'tests', 'fixtures.tsv'),values.map(p=>[Buffer.from(p).toString('base64'),'1792318367546',context.do_encrypt_rc4(p,'1792318367546')].join('\t')).join('\n'));
+console.log('Generated '+values.length+' fixtures from original portal function.');

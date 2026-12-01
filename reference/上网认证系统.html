@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<!-- Reference portal page; browser-specific URL parameters removed. -->
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="renderer" content="webkit">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="" name="description">
+    <meta content="" name="author">
+    <title>上网认证系统</title>
+    <!-- 当前文件是所有pc模板公共的样式扩展文件，需要统一增加的样式请在此文件处理-->
+    <link href="./上网认证系统_files/pc.css" rel="stylesheet" type="text/css">
+    <link href="./上网认证系统_files/pc(1).css" rel="stylesheet" type="text/css" media="screen">
+    <script src="./上网认证系统_files/jquery.min.js.下载" type="text/javascript"></script>
+    <!-- 腾讯提供的生成二维码的库 -->
+    <script language="javascript" src="./上网认证系统_files/pcauth.js.下载"></script>
+    <script type="text/javascript">
+    //全局变量
+    var g_ismobile = false, //是否手机模式
+        g_hasDisclaimer = true, //是否含免责声明
+        g_lookAdEnable = "true", //是否看完广告才允许登录
+
+        g_accountTabTitle = "密码认证",
+        g_accountTabText = "24小时之后需重新认证登录，如有问题联系075521038256",
+
+        g_smsTabTitle = "短信认证",
+        g_smsTabText = "访客用户，输入您的手机号码获取临时上网密码",
+
+        g_qrcodeTitle = "访客二维码认证",
+        g_qrcodeText = "使用已通过认证的手机扫描二维码",
+
+        g_wechatTabTitle = "微信认证",
+        g_wechatTabText = "可以通过以下方式进行认证",
+
+        g_wxscanTitle = "微信快捷登录",
+        g_wxscanText = "使用微信扫码绑定账号，绑定后可直接扫码登录",
+
+        g_mtqrcodeTitle = "会议室二维码认证",
+        g_mtqrcodeText = "扫描二维码或输入二维码ID",
+
+        g_smsQuickTitle = "短信快捷登录",
+        g_smsQuickText = "使用已绑定手机通过验证码登录",
+
+        g_otherTitle = "第三方OAUTH认证",
+        g_otherText = "点击图标登录",
+
+
+        g_casTitle = "CAS登录",
+        g_casText = "点击图标登录",
+        g_facebookTitle = "Facebook登录",
+        g_facebookText = "点击图标登录",
+        g_gmailTitle = "Gmail登录",
+        g_gmailText = "点击图标登录",
+        g_twitterTitle = "Twitter登录",
+        g_twitterText = "点击图标登录",
+        g_lineTitle = "Line登录",
+        g_lineText = "点击图标登录",
+        g_dingtalkTitle = "钉钉登录",
+        g_dingtalkText = "点击图标登录",
+        g_entwechatTitle = "企业微信登录",
+        g_entwechatText = "点击图标登录",
+        g_moaTitle = "口袋助理登录",
+        g_moaText = "点击图标登录",
+
+
+    g_registerButtonText = "注册",
+        g_adItems = [{src:'res/img/ad/202101202132180.jpg',url:''}]; //广告内容
+    </script>
+    <script language="javascript" src="./上网认证系统_files/logic_new.js.下载"></script>
+    <!--获取注册页面和完善信息页面动态的信息项组装到页面-->
+    <script language="javascript" src="./上网认证系统_files/create_info.js.下载"></script>
+    <script src="./上网认证系统_files/jquery.abox.js.下载" type="text/javascript"></script>
+    <script language="javascript" src="./上网认证系统_files/qrcode_new.js.下载"></script>
+    <script src="./上网认证系统_files/pc.js.下载" type="text/javascript"></script>
+     
+</head>
+
+<body id="login" data-default="#sign_psw" data-sign="psw|sms|wechat|qr" data-wechat="qrscan|public" class="full-ad-tpl-body pc-body">
+    <!-- body属性说明：
+            data-default:配置默认登录页
+            data-psw: 所有可用登录方式， psw|sms|wechat|temp|qr|any 按此格式配置后，js会自动根据配置内容去初始化页面跳转关系和布局 
+            data-wechat: 微信认证的相关配置,影响到下面对话框的显示；可选配置为 qrscan|public
+        -->
+    <div class="header full-header">
+        <div class="inner">
+            <div class="logo">
+                <img src="./上网认证系统_files/logo_new.png">
+            </div>
+            <div class="nav">
+                <ul id="navTab">
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="central"><br>
+        <!--登录页-->
+        <div id="mode_login" style="display: block;">
+            <div class="login">
+                <!--登录区域顶部显示-->
+                <div id="tabsDivTop">
+                    <ul id="tabsUl_top"><li class="tabs-ul-top_item" style="width:100%;"><div class="tabs-ul-top_text" onclick="activateTab(&quot;pwd&quot;)">密码认证</div></li></ul>
+                </div>
+                <!--<div class="other_x"></div>-->
+                <!--短信认证登录区-->
+                <div class="login_body" id="mode_sms" style="display:none">
+                    <!--标题-->
+                    <div class="login_head">
+                        <dl>
+                            <dd>访客用户，输入您的手机号码获取临时上网密码</dd>
+                        </dl>
+                    </div>
+                    <!--提示与反馈信息-->
+                    <div class="login_box_msg" style="display:none">
+                        <dl>
+                            <dt></dt>
+                            <dd>验证码已发送，请查收！</dd>
+                        </dl>
+                    </div>
+                    <!--输入部分-->
+                    <div class="login_box login_operate">
+                        <ul style="overflow:hidden">
+                            <li class="phone li_press"><span></span>
+                                <label class="txt_default sms-pass-label" for="sms_name">手机号码</label>
+                                <input id="sms_name" name="smsune" class="input focus sms-pass" type="text">
+                                <input id="sms_getCodeBtn" onclick="return onGetSmsCode(&#39;sms&#39;);" class="button get-pass-code" type="button" value="获取验证码">
+                            </li>
+                            <!-- <li class="login_btn sms_go"><input id="sms_getCodeBtn" onclick="return onGetSmsCode('sms');" class="button" type="button" value="获取验证码"></li> -->
+                            <li class="sms"><span></span>
+                                <label class="txt_default" for="sms_pwd">输入收到的短信验证码</label>
+                                <input id="sms_pwd" name="smspass" class="input" value="" type="text"></li>
+                        </ul>
+                    </div>
+                    <!--记住登录状态-->
+                    <div class="login_disclaimer">
+                        <dl>
+                            <dt>
+                                <input name="" id="rememberSms" type="checkbox" value="">
+                            </dt>
+                            <dd> <label class="remeber-login-status" for="rememberSms">记住登录状态</label></dd>
+                        </dl>
+                    </div>
+                    <!--免责声明-->
+                    <div class="login_disclaimer disclaimerdiv">
+                        <dl style="overflow:hidden">
+                            <dt>
+                                <input name="sms_disclaimer" id="sms_disclaimer" type="checkbox" value="">
+                            </dt>
+                            <dd style="width:270px"><label class="disclaimer-term" for="sms_disclaimer">我已阅读并同意免责声明条款</label><a href="javascript:void(0);" onclick="showDisclaimer()" class="showStatement">查看详情</a></dd>
+                        </dl>
+                    </div>
+                    <!--登录按钮-->
+                    <div class="btn_ok">
+                        <div class="login_btn login_btn_ok">
+                            <input class="button" id="sms_submitBtn" onclick="onSmsLogin(&#39;sms&#39;);" type="button" value="登录">
+                        </div>
+                    </div>
+                </div>
+                <!--密码认证登录区-->
+                <div class="login_body" id="mode_password" style="">
+                    <!--标题-->
+                    <div class="login_head">
+                        <dl>
+                            <dd>24小时之后需重新认证登录，如有问题联系075521038256</dd>
+                        </dl>
+                    </div>
+                    <!--提示与反馈信息-->
+                    <div class="login_box_msg shiftKey" style="display: none;">
+                        <dl>
+                            <dt></dt>
+                            <dd>大写锁定已打开</dd>
+                        </dl>
+                    </div>
+                    <!--输入部分-->
+                    <div class="login_box login_operate">
+                        <ul style="overflow:hidden">
+                            <li class="username"><span></span>
+                                <label class="txt_default" for="password_name" style="opacity: 1;">用户名/已绑定手机/已绑定邮箱</label>
+                                <input id="password_name" name="une" class="input focus" type="text">
+                            </li>
+                            <li class="password"><span></span>
+                                <label class="txt_default" for="password_pwd">密码</label>
+                                <input id="password_pwd" name="pass" class="input" type="password">
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="rememberPwd">
+                        <a href="javascript:void(0);" style="float:right;line-height:18px;" onclick="activatePage(&#39;forgetPwd&#39;)">忘记密码</a>
+                        <a href="javascript:void(0);" style="float:right;margin-right:5px;line-height:18px;" onclick="activatePage(&#39;changePwd&#39;)">修改密码</a>
+                        <input type="checkbox" class="checkboxCls" id="rememberPwd">
+                        <label for="rememberPwd" class="remeber-login-status">记住登录状态</label>
+                    </div>
+                    <!--免责声明-->
+                    <div class="login_disclaimer disclaimerdiv">
+                        <dl style="overflow:hidden">
+                            <dt>
+                                <input name="" id="password_disclaimer" type="checkbox" value="">
+                            </dt>
+                            <dd style="width:295px"> <label class="disclaimer-term" for="password_disclaimer">我已阅读并同意免责声明条款</label><a href="javascript:void(0);" onclick="showDisclaimer()" class="showStatement">查看详情</a></dd>
+                        </dl>
+                    </div>
+                    <!--登录按钮-->
+                    <div class="btn_ok">
+                        <div class="login_btn login_btn_ok">
+                            <input id="password_submitBtn" name="btlogin" class="button" onclick="onPwdLogin();" type="button" value="登录" tabindex="5">
+                        </div>
+                        <div class="jump-qrcode_account-link">
+							<a href="javascript:void(0);" class="jump-text" onclick="activateTab(&#39;WXscan&#39;)">微信快捷登录</a>
+							<!--底部右侧展示的，注册按钮-->
+                            <div id="tabsUl_bottom_right" class="tabs-btm-right"></div>
+						</div>
+                    </div>
+                </div>
+                <!--微信认证区wechat-->
+                <div class="login_body" id="mode_wechat" style="display:none">
+                    <!--标题-->
+                    <div class="login_head">
+                        <dl>
+                            <dd>
+                                可以通过以下方式进行认证
+                            </dd>
+                        </dl>
+                    </div>
+                    <!--输入部分-->
+                    <div class="login_box login_operate">
+                        <div style="overflow:hidden;cursor:pointer" class="wechat_qrcode" onclick="showWechatImg(&#39;qrcode&#39;)">
+                            <img src="./上网认证系统_files/erweima.png" style="float:left;width:60px">
+                            <div style="float:left;color:#666;font-size:12px;margin:5px 0 0 10px;line-height:20px">
+                                <div>微信扫描“二维码”</div>
+                                <div>二维码海报通常张贴在可见处</div>
+                            </div>
+                        </div>
+                        <div style="overflow:hidden;margin-top:30px;cursor:pointer" class="wechat_account" onclick="showWechatImg(&#39;account&#39;)">
+                            <img src="./上网认证系统_files/wechatLarge.png" style="float:left;width:60px">
+                            <div style="float:left;color:#666;font-size:12px;margin:5px 0 0 10px;line-height:20px">
+                                <div>通过关注公众号上网</div>{微信公众账号}
+                            </div>
+                        </div>
+                        <div style="overflow:hidden;margin-top:30px;cursor:pointer" class="wechat_wifi" onclick="showWechatImg(&#39;wifi&#39;)">
+                            <img src="./上网认证系统_files/erweima.png" style="float:left;width:60px">
+                            <div style="float:left;color:#666;font-size:12px;margin:5px 0 0 10px;line-height:20px">
+                                <div>微信连Wi-Fi</div>
+                                <div>{Wi-Fi SSID}</div>
+                            </div>
+                        </div>
+                        <div class="statement-content" style="position: relative;">
+                            <h1 style="text-align: center;">欢迎上网</h1>
+                            <div style="box-sizing:border-box;border:1px solid #e5e5e5;overflow:hidden;margin:0 auto;text-align:center;width:130px;height:130px;" id="qrcode_zone"></div>
+                            <h3 style="text-align: center;margin-top: 30px;font-size: 110%;font-weight: normal;">使用已通过认证的手机扫描二维码，以使PC通过认证</h3>
+                            <h5 style="text-align: center;margin-top:5px;font-weight: normal;">（若扫描无反应，请尝试手动刷新页面再去扫描）</h5>
+                        </div>
+                    </div>
+                </div>
+                <!--访客二维码认证区-->
+                <div class="login_body" id="mode_qrcode" style="display:none">
+                    <!--标题-->
+                    <!--<div class="login_head">
+                        <dl>
+                            <dd>使用已通过认证的手机扫描二维码
+                            </dd>
+                        </dl>
+                    </div>-->
+                    <!--提示与反馈信息-->
+                    <div class="login_box_msg shiftKey" style="display: none;overflow:hidden">
+                        <dl>
+                            <dt></dt>
+                            <dd>大写锁定已打开</dd>
+                        </dl>
+                    </div>
+                    <!--输入部分-->
+                    <div class="login_operate login-img-mod-outer">
+                        <div class="login-img-mod">
+                            <div class="wx-scan-qrcode-wrapper">
+                                <div id="qrcodeImg" class="qrcode-img-div">
+                                </div>
+                            </div>
+                            <div class="visitor-qrcode-tip">使用已通过认证的手机扫描二维码</div>
+                        </div>
+                    </div>
+                    <!--<div class="login_operate login-img-mod-outer">
+
+                        <div id="qrcodeImg" class="qrcode-img-div login-img-mod"></div>
+                    </div>-->
+                </div>
+                <!--免认证上网区-->
+                <div class="login_body" id="mode_freeauth" style="display:none">
+                    <!--标题-->
+                    <div class="login_head">
+                        <dl>
+                            <dd>此认证方式，不需要重新认证。点击“立即上网”即可登录。</dd>
+                        </dl>
+                    </div>
+                    <!--提示与反馈信息-->
+                    <div class="login_box_msg" style="display:none">
+                        <dl>
+                            <dt></dt>
+                            <dd>验证码已发送，请查收！</dd>
+                        </dl>
+                    </div>
+                    <!--登录按钮-->
+                    <div class="btn_ok">
+                        <div class="login_btn login_btn_ok">
+                            <input class="button" id="freeauth_submitBtn" onclick="onFreeauthLogin();" type="button" value="立即上网">
+                        </div>
+                    </div>
+                </div>
+                <!--短信快捷登录认证区-->
+                <div class="login_body" id="mode_mobile" style="display:none">
+                    <!--标题-->
+                    <div class="login_head">
+                        <dl>
+                            <dd>使用已绑定手机通过验证码登录</dd>
+                        </dl>
+                    </div>
+                    <!--提示与反馈信息-->
+                    <div class="login_box_msg" style="display:none">
+                        <dl>
+                            <dt></dt>
+                            <dd>验证码已发送，请查收！</dd>
+                        </dl>
+                    </div>
+                    <!--输入部分-->
+                    <div class="login_box login_operate">
+                        <ul style="overflow:hidden">
+                            <li class="phone li_press"><span></span>
+                                <label class="txt_default sms-pass-label" for="mobilefast_name">手机号码</label>
+                                <input id="mobilefast_name" name="mobilefast_name" class="input focus sms-pass" type="text">
+                                <input id="mobilefast_getCodeBtn" onclick="return onGetSmsCode(&#39;fastmobile&#39;);" class="button get-pass-code" type="button" value="获取验证码">
+                            </li>
+                            <!-- <li class="login_btn sms_go"><input id="mobilefast_getCodeBtn" onclick="return onGetSmsCode('fastmobile');" class="button" type="button" value="获取验证码"></li> -->
+                            <li class="sms"><span></span>
+                                <label class="txt_default" for="mobilefast_pwd">输入收到的短信验证码</label>
+                                <input id="mobilefast_pwd" name="smspass" class="input" value="" type="text"></li>
+                        </ul>
+                    </div>
+                    <!--记住登录状态-->
+                    <div class="login_disclaimer" style="margin-bottom: 5px;">
+                        <dl>
+                            <dt>
+                                <input name="" id="rememberMobileSms" type="checkbox" value="">
+                            </dt>
+                            <dd> <label class="remeber-login-status" for="rememberMobileSms">记住登录状态</label></dd>
+                        </dl>
+                    </div>
+                    <!--免责声明-->
+                    <div class="login_disclaimer disclaimerdiv">
+                        <dl style="overflow:hidden">
+                            <dt>
+                                <input name="sms_fast_disclaimer" id="sms_fast_disclaimer" type="checkbox" value="">
+                            </dt>
+                            <dd style="width:270px"><label class="disclaimer-term" for="sms_fast_disclaimer">我已阅读并同意免责声明条款</label><a href="javascript:void(0);" onclick="showDisclaimer()" class="showStatement">查看详情</a></dd>
+                        </dl>
+                    </div>
+                    <!--登录按钮-->
+                    <div class="btn_ok">
+                        <div class="login_btn login_btn_ok">
+                            <input class="button" id="freeauth_submitBtn" onclick="onSmsLogin(&#39;fastmobile&#39;);" type="button" value="立即上网">
+                        </div>
+                    </div>
+                </div>
+                <!--会议室二维码认证区-->
+                <div class="login_body" id="mode_mtqrcode" style="display:none">
+                    <!--标题-->
+                    <div class="login_head">
+                        <dl>
+                            <dd>扫描二维码或输入二维码ID
+                            </dd>
+                        </dl>
+                    </div>
+                    <!--提示与反馈信息-->
+                    <div class="login_box_msg shiftKey" style="display: none;overflow:hidden">
+                        <dl>
+                            <dt></dt>
+                            <dd>大写锁定已打开</dd>
+                        </dl>
+                    </div>
+                    <!--输入部分-->
+                    <div class="login_box login_operate">
+                        <ul style="overflow:hidden">
+                            <li class="phone li_press"><span></span>
+                                <label class="txt_default" for="mtqrcode_id">二维码ID</label>
+                                <input id="mtqrcode_id" name="smsune" class="input focus" type="text">
+                            </li>
+                        </ul>
+                    </div>
+                    <!--登录按钮-->
+                    <div class="btn_ok">
+                        <div class="login_btn login_btn_ok">
+                            <input class="button" id="mtqrcode_submitBtn" onclick="onMtQrcode();" type="button" value="登录">
+                        </div>
+                    </div>
+                </div>
+                <!--微信扫码认证区WXscan，新加-->
+                <div class="login_body" id="mode_WXscan" style="display:none">
+                    <!--标题-->
+                    <!--<div class="login_head">
+                        <dl>
+                            <dd>使用微信扫码绑定账号，绑定后可直接扫码登录
+                            </dd>
+                        </dl>
+                    </div>-->
+                    <!--提示与反馈信息-->
+                    <div class="login_box_msg shiftKey" style="display: none;overflow:hidden">
+                        <dl>
+                            <dt></dt>
+                            <dd>大写锁定已打开</dd>
+                        </dl>
+                    </div>
+                    <!--输入部分-->
+                    <div class="login-img-mod-outer">
+                        <div class="login-img-mod">
+                            <div class="wx-scan-qrcode-wrapper">
+                                <img class="wx-logo" src="./上网认证系统_files/wechat.png">
+                                <div id="WXscan_qrcodeImg" class="qrcode-img-div">
+                                </div>
+                            </div>
+                            <div class="jump-qrcode_account-link"><a href="javascript:void(0);" class="jump-text" onclick="activateTab(&#39;pwd&#39;)">切换到密码登录</a></div>
+                        </div>
+                    </div>
+                    <div class="qrcode-tip">使用微信扫码绑定账号，绑定后可直接扫码登录</div>
+                </div>
+                <!--oauth认证中的阿里钉钉认证-->
+                <div class="login_body" id="mode_dingtalk" style="display:none">
+                    <div class="login_operate login-img-mod-outer">
+                        <div class="oauth-icon-wrap login-img-mod" mode-type="dingtalk">
+                            <img src="./上网认证系统_files/dingtalkLarge.png" style="cursor: pointer;">
+                        </div>
+                    </div>
+                    <div class="to-login-by-click">点击图标登录</div>
+                </div>
+                <!--oauth认证中的企业微信认证-->
+                <div class="login_body" id="mode_qywechat" style="display:none">
+                    <!--提示与反馈信息-->
+                    <div class="login_box_msg shiftKey" style="display: none;overflow:hidden">
+                        <dl>
+                            <dt></dt>
+                            <dd>大写锁定已打开</dd>
+                        </dl>
+                    </div>
+                    <div class="login_operate login-img-mod-outer">
+                        <div class="oauth-icon-wrap login-img-mod" mode-type="qywechat">
+                            <img src="./上网认证系统_files/qywechatLarge.png" style="cursor: pointer;">
+                        </div>
+                    </div>
+                    <div class="to-login-by-click">点击图标登录</div>
+                </div>
+                <!--oauth认证中的口袋助理认证-->
+                <div class="login_body" id="mode_moa" style="display:none">
+                    <!--提示与反馈信息-->
+                    <div class="login_box_msg shiftKey" style="display: none;overflow:hidden">
+                        <dl>
+                            <dt></dt>
+                            <dd>大写锁定已打开</dd>
+                        </dl>
+                    </div>
+                    <div class="login_operate login-img-mod-outer">
+                        <div class="oauth-icon-wrap login-img-mod" mode-type="moa">
+                            <img src="./上网认证系统_files/moaLarge.png" style="cursor: pointer;">
+                        </div>
+                    </div>
+                    <div class="to-login-by-click">点击图标登录</div>
+                </div>
+                <!--oauth认证中的FaceBook认证-->
+                <div class="login_body" id="mode_facebook" style="display:none">
+                    <!--提示与反馈信息-->
+                    <div class="login_box_msg shiftKey" style="display: none;overflow:hidden">
+                        <dl>
+                            <dt></dt>
+                            <dd>大写锁定已打开</dd>
+                        </dl>
+                    </div>
+                    <div class="login_operate login-img-mod-outer">
+                        <div class="oauth-icon-wrap login-img-mod" mode-type="facebook">
+                            <img src="./上网认证系统_files/facebookLarge.png" style="cursor: pointer;">
+                        </div>
+                    </div>
+                    <div class="to-login-by-click">点击图标登录</div>
+                </div>
+                <!--oauth认证中的Gmail认证-->
+                <div class="login_body" id="mode_gmail" style="display:none">
+                    <!--提示与反馈信息-->
+                    <div class="login_box_msg shiftKey" style="display: none;overflow:hidden">
+                        <dl>
+                            <dt></dt>
+                            <dd>大写锁定已打开</dd>
+                        </dl>
+                    </div>
+                    <div class="login_operate login-img-mod-outer">
+                        <div class="oauth-icon-wrap login-img-mod" mode-type="gmail">
+                            <img src="./上网认证系统_files/gmailLarge.png" style="cursor: pointer;">
+                        </div>
+                    </div>
+                    <div class="to-login-by-click">点击图标登录</div>
+                </div>
+                <!--oauth认证中的Line认证-->
+                <div class="login_body" id="mode_line" style="display:none">
+                    <!--提示与反馈信息-->
+                    <div class="login_box_msg shiftKey" style="display: none;overflow:hidden">
+                        <dl>
+                            <dt></dt>
+                            <dd>大写锁定已打开</dd>
+                        </dl>
+                    </div>
+                    <div class="login_operate login-img-mod-outer">
+                        <div class="oauth-icon-wrap login-img-mod" mode-type="line">
+                            <img src="./上网认证系统_files/lineLarge.png" style="cursor: pointer;">
+                        </div>
+                    </div>
+                    <div class="to-login-by-click">点击图标登录</div>
+                </div>
+                <!--oauth认证中的Twitter认证-->
+                <div class="login_body" id="mode_twitter" style="display:none">
+                    <!--提示与反馈信息-->
+                    <div class="login_box_msg shiftKey" style="display: none;overflow:hidden">
+                        <dl>
+                            <dt></dt>
+                            <dd>大写锁定已打开</dd>
+                        </dl>
+                    </div>
+                    <div class="login_operate login-img-mod-outer">
+                        <div class="oauth-icon-wrap login-img-mod" mode-type="twitter">
+                            <img src="./上网认证系统_files/twitterLarge.png" style="cursor: pointer;">
+                        </div>
+                    </div>
+                    <div class="to-login-by-click">点击图标登录</div>
+                </div>
+                <!--cas认证-->
+                <div class="login_body" id="mode_cas" style="display:none">
+                    <!--提示与反馈信息-->
+                    <div class="login_box_msg shiftKey" style="display: none;overflow:hidden">
+                        <dl>
+                            <dt></dt>
+                            <dd>大写锁定已打开</dd>
+                        </dl>
+                    </div>
+                    <div class="login_operate login-img-mod-outer">
+                        <div class="oauth-icon-wrap login-img-mod" mode-type="cas">
+                            <img src="./上网认证系统_files/casLarge.png" style="cursor: pointer;">
+                        </div>
+                    </div>
+                    <div class="to-login-by-click">点击图标登录</div>
+                </div>
+                <!--oauth认证中的第三方认证-->
+                <div class="login_body" id="mode_other_oauth" style="display:none">
+                    <!--标题-->
+                    <!--<div class="login_head">
+                        <dl>
+                            <dd>点击图标登录</dd>
+                        </dl>
+                    </div>-->
+                    <!--提示与反馈信息-->
+                    <div class="login_box_msg shiftKey" style="display: none;overflow:hidden">
+                        <dl>
+                            <dt></dt>
+                            <dd>大写锁定已打开</dd>
+                        </dl>
+                    </div>
+                    <div class="login_operate login-img-mod-outer">
+                        <div class="oauth-icon-wrap login-img-mod" mode-type="other_oauth">
+                            <img style="cursor: pointer;" id="other-oauth-icon">
+                        </div>
+                    </div>
+                    <div class="to-login-by-click">点击图标登录</div>
+                </div>
+                <!--登录区域底部显示-->
+                <div class="tabs-ul-bottom">
+                    <div class="tabs-ul-bottom-inner">
+                        <ul id="tabsUl_bottom_left" style="display: inline-block;"><li class="auth-way-item" title="密码认证"><img class="active-tick-icon" src="./上网认证系统_files/tick.png"><img class="auth-way-item-icon pwd" src="./上网认证系统_files/pwd.png" onclick="activateTab(&quot;pwd&quot;)"></li></ul>
+                        <!--隐藏的按钮-->
+                        <div id="tabUl_bottom_left_more" class="more-auth_way-wrap" style="display: none; top: 40px;"><div class="more-auth_way-outer"><div class="more-auth_way-inner"></div></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- 免责声明条款 -->
+        <div id="statement" class="statement uplayer">
+            <div class="inner">
+                <div><a href="javascript:void(0);" onclick="hideDisclaimer()" class="close">×</a></div>
+                <div class="statement-content">
+                    ﻿<h1 style="text-align: center;">温馨提示</h1><p>尊敬的用户:</p><p>欢迎您使用电子科技大学（深圳）高等研究院(下称“我单位”)提供的无线网络，现将有关注意事项温馨提示如下：</p><p>1、使用过程中，请注意自行甄别非法链接、钓鱼网站和其他诈骗信息，妥善保管个人信息，确保个人信息安全和财产安全，因此遭受的任何损失与我单位无关；</p><p>2、使用过程中，请务必遵守国家相关法律法规和公共道德，勿发布、传播有违法律法规和社会公德的言论和信息，您所发布和传播的一切言论和信息由您自行担责；</p><p>3、因通讯线路故障、计算机病毒、黑客攻击及其他各种不可抗力原因而导致您遭受的一切损失，您须自行承担如您已开始使用我单位的无线网络，则意味着已仔细阅读并已接受上述提示内容。</p>
+
+
+
+
+
+
+
+
+                </div>
+            </div>
+        </div>
+        <!--注销页-->
+        <div class="login login-extend-win_small logout-page" id="mode_logout" style="display:none;opacity:1.00;filter:alpha(opacity=100)">
+            <div class="login_body">
+                <div class="logout-success-image"></div>
+                <!--标题-->
+                <div class="login_head">
+                    <dl>
+                        <!-- <dt class="authresultmix_ico"></dt> -->
+                        <dd><span>登录成功</span><br>用户：<b id="logout_name"></b>,您已通过上网认证！</dd>
+                    </dl>
+                </div>
+                <br>
+                <!--提示与反馈信息-->
+                <div class="login_box_msg" style="display:none;margin-left:0">
+                    <dl>
+                        <dt></dt>
+                        <dd></dd>
+                    </dl>
+                </div>
+                <!--注销按钮-->
+                <div class="btn_ok">
+                    <div class="login_btn login_btn_ok">
+                        <input id="logout_submitBtn" name="btlogin" class="button" onclick="onLogout();" type="button" value="注销" tabindex="5">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--oauth登录失败页面-->
+        <div class="login login-extend-win_small logfailure-page" id="mode_oauthFailure" style="display:none;opacity:1.00;filter:alpha(opacity=100)">
+            <div class="login_body">
+                <div class="logfailure-warning-image"></div>
+                <!--标题-->
+                <div class="login_head">
+                    <dl>
+                        <!-- <dt class="authresultmix_ico"></dt> -->
+                        <dd><span>登录失败</span><b id="failureMsg"></b></dd>
+                    </dl>
+                </div>
+                <br>
+                <!--提示与反馈信息-->
+                <div class="login_box_msg" style="display:none;">
+                    <dl>
+                        <dt></dt>
+                        <dd></dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+        <!--修改密码页-->
+        <div class="login login-extend-win" id="mode_changePwd" style="display: none; opacity: 1; height: 854px;">
+            <div class="login-head-top_right">
+                <a href="javascript:void(0);" onclick="activatePage(&#39;frontLogin&#39;)">返回登录页</a>
+            </div>
+            <div class="login_body">
+                <!--标题-->
+                <div class="login-head-title">修改密码<br><div id="changePwd_first"></div></div>
+                <!--提示与反馈信息-->
+                <div class="login_box_msg shiftKey" style="display: none;">
+                    <dl>
+                        <dt></dt>
+                        <dd>大写锁定已打开</dd>
+                    </dl>
+                </div>
+                <!--输入部分-->
+                <div class="login_box login_operate" style="height:auto">
+                    <ul style="overflow:hidden">
+                        <li class="text-input-wrapper li_press">
+                            <div class="text-input-field">
+                            <span class="field-name" title="用户名">用户名</span>
+                            <label class="txt_default" for="changePwd_name">用户名</label>
+                            <input name="m_username" id="changePwd_name" type="text" class="input">
+                            </div>
+                        </li>
+                        <li class="text-input-wrapper password">
+                            <div class="text-input-field">
+                            <span class="field-name" title="输入旧密码">输入旧密码</span>
+                            <label class="txt_default" for="changePwd_oldPwd">输入旧密码</label>
+                            <input id="changePwd_oldPwd" name="m_userpass" type="password" class="input">
+                            </div>
+                        </li>
+                        <li class="text-input-wrapper password_new">
+                            <div class="text-input-field">
+                            <span class="field-name" title="输入新密码">输入新密码</span>
+                            <label class="txt_default" for="changePwd_newPwd">输入新密码</label>
+                            <input id="changePwd_newPwd" name="m_userpassnew" type="password" class="input">
+                            </div>
+                        </li>
+                        <li class="text-input-wrapper password_n">
+                            <div class="text-input-field">
+                            <span class="field-name" title="再次输入">再次输入</span>
+                            <label class="txt_default" for="changePwd_newPwd2">再次输入</label>
+                            <input id="changePwd_newPwd2" name="m_userpassnew1" type="password" class="input">
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <!--登录按钮-->
+                <div class="btn_ok">
+                    <div class="login_btn login_btn_ok">
+                        <input id="changePwd_submitBtn" type="button" class="button" onclick="onChangePwd()" value="提交">
+                    </div>
+                </div>
+            </div>
+            <!---->
+        </div>
+        <!--忘记密码找回密码页面-->
+        <div class="login login-extend-win forget-pwd" id="mode_forgetPwd" style="display: none; opacity: 1; height: 854px;">
+            <div class="login-head-top_right">
+                <a href="javascript:void(0);" onclick="activatePage(&#39;frontLogin&#39;)">返回登录页</a>
+            </div>
+            <div class="login_body">
+                <!--标题-->
+                <div class="login-head-title">找回密码</div>
+                <!--提示与反馈信息-->
+                <div class="login_box_msg shiftKey" style="display: none;">
+                    <dl>
+                        <dt></dt>
+                        <dd>大写锁定已打开</dd>
+                    </dl>
+                </div>
+                <div class="login_head">
+                    <div class="first-step top-menu">
+                        <!--找回密码第一步图片-->
+                        <span class="top-head">
+                            <span class="top-image">
+                                <span class="left">
+                                    <span class="out">
+                                        <span class="inner">1</span>
+                                    </span>
+                                </span>
+                                <span class="middle"></span>
+                                <span class="right">
+                                    <span class="out">
+                                        <span class="inner">2</span>
+                                    </span>
+                                </span>
+                            </span>
+                            <span class="bottom-text">
+                                <span class="find-pwd-one-step" style="float: left;">输入手机号或邮箱</span>
+                                <span class="find-pwd-two-step" style="float: right;">设置新密码</span>
+                            </span>
+                        </span>
+                    </div>
+                    <div class="second-step top-menu" style="display: none;">
+                        <span class="top-head">
+                            <span class="top-image">
+                                <span class="left">
+                                    <span class="out">
+                                        <span class="inner">
+                                            1
+                                        </span>
+                                    </span>
+                                </span>
+                                <span class="middle"></span>
+                                <span class="right">
+                                    <span class="out">
+                                        <span class="inner">
+                                            2
+                                        </span>
+                                    </span>
+                                </span>
+                            </span>
+                            <span class="bottom-text">
+                                <span class="find-pwd-one-step" style="float: left;">输入手机号或邮箱</span>
+                                <span class="find-pwd-two-step" style="float: right;">设置新密码</span>
+                            </span>
+                        </span>
+                    </div>
+                    <div class="notbind-step" style="display: none;">没有绑定手机和邮箱的图片</div>
+                </div>
+                <div class="login_box login_operate">
+                    <!--输入部分-->
+                    <ul class="first-step" style="overflow:hidden">
+                        <li class="text-input-wrapper li_press first-step">
+                            <div class="text-input-field">
+                                <span class="field-name" title="请输入绑定手机号/邮箱">请输入绑定手机号/邮箱</span>
+                            <label class="txt_default" for="find_pwd_username">请输入绑定手机号/邮箱</label>
+                            <input name="m_username" id="find_pwd_username" type="text" class="input">
+                            </div>
+                        </li>
+                        <li class="sms text-input-wrapper">
+                            <div class="text-input-field">
+                                <span class="field-name" title="请输入验证码">请输入验证码</span>
+                            <label class="txt_default sms-pass-label" for="find_pwd_code">请输入验证码</label>
+                            <input name="m_username" id="find_pwd_code" type="text" class="input sms-pass">
+                            <button id="forget_getSmsCode" type="button" class="button get-pass-code" onclick="onForgetGetSmsCode()">获取验证码</button>
+                            </div>
+                        </li>
+                    </ul>
+                    <ul class="second-step" style="overflow:hidden;display: none;">
+                        <label id="forget_second_step_username"></label>
+                        <li class="password li_press text-input-wrapper">
+                            <div class="text-input-field">
+                                <span class="field-name" title="请输入密码">请输入密码</span>
+                            <label class="txt_default" for="find_pwd_pwd">请输入密码</label>
+                            <input name="m_username" id="find_pwd_pwd" class="input" type="password">
+                            </div>
+                        </li>
+                        <li class="password text-input-wrapper">
+                            <div class="text-input-field">
+                                <span class="field-name" title="请确认密码">请确认密码</span>
+                            <label class="txt_default" for="find_pwd_pwdcon">请确认密码</label>
+                            <input name="m_username" id="find_pwd_pwdcon" class="input" type="password">
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <!--找回密码确定按钮-->
+                <div class="btn_ok">
+                    <div class="login_btn login_btn_ok first-step">
+                        <input id="forgetPwd_first" type="button" class="button" onclick="moveToStep(1)" value="下一步">
+                    </div>
+                    <div class="login_btn login_btn_ok second-step" style="display: none;">
+                        <input id="forgetPwd_third_pre" type="button" class="button" onclick="moveToStep(0)" value="上一步">
+                        <input id="forgetPwd_submitBtn" type="button" class="button" onclick="onForgetPwd()" value="提交" disabled="disabled">
+                    </div>
+                </div>
+            </div>
+            <!---->
+        </div>
+        <!--用户注册页面-->
+        <div class="login login-extend-win register-user" id="mode_regestUser" style="display: none; opacity: 1; height: 854px;">
+            <div class="login-head-top_right">
+                <a href="javascript:void(0);" onclick="activatePage(&#39;frontLogin&#39;)">返回登录页面</a>
+            </div>
+            <div class="login_body">
+                <div class="login-head-title">注册</div>
+                <!--提示与反馈信息-->
+                <div class="login_box_msg shiftKey" style="display: none;">
+                    <dl>
+                        <dt></dt>
+                        <dd>大写锁定已打开</dd>
+                    </dl>
+                </div>
+                <div class="login_box login_operate">
+                    <!--输入部分-->
+                    <ul style="overflow:hidden" id="regest_user_form">
+                    </ul>
+                </div>
+                <!--登录按钮-->
+                <div class="btn_ok">
+                    <div class="login_btn login_btn_ok">
+                        <input id="regestUser_submitBtn" type="button" class="button" onclick="onRegestUser(&#39;regest&#39;, &#39;regestUser_submitBtn&#39;)" value="注册">
+                    </div>
+                </div>
+            </div>
+            <!---->
+        </div>
+        <!--完善用户信息页面首页，后名称有改动改为终端注册页面-->
+        <div class="login login-extend-win complete-user" id="mode_complete" style="display: none; opacity: 1; height: 854px;">
+            <div class="login-head-top_right" id="complete_top_link">
+                <a href="javascript:void(0);" onclick="activatePage(&#39;completeUserUser&#39;)">已经拥有账号</a>
+            </div>
+            <div class="login_body">
+                <div class="login-head-title">注册</div>
+                <!--提示与反馈信息-->
+                <div class="login_box_msg shiftKey" style="display: none;">
+                    <dl>
+                        <dt></dt>
+                        <dd>大写锁定已打开</dd>
+                    </dl>
+                </div>
+                <div class="login_box login_operate">
+                    <!--输入部分-->
+                    <ul style="overflow:hidden" id="complete_user_form">
+                    </ul>
+                </div>
+                <!--登录按钮-->
+                <div class="btn_ok">
+                    <div class="login_btn login_btn_ok">
+                        <input id="completeUser_regBtn" type="button" class="button" onclick="onRegestUser(&#39;complete&#39;, &#39;completeUser_regBtn&#39;)" value="提交">
+                    </div>
+                </div>
+            </div>
+            <!---->
+        </div>
+        <!--完善用户信息页面跳转至输入账号页面-->
+        <div class="login login-extend-win complete-user-username" id="mode_complete_user" style="display: none; opacity: 1; height: 854px;">
+            <div class="login-head-top_right">
+                <a href="javascript:void(0);" onclick="activatePage(&#39;completeUserIndex&#39;)">注册新账号</a>
+            </div>
+            <div class="login_body">
+                <div class="login-head-title">输入账号</div>
+                <!--提示与反馈信息-->
+                <div class="login_box_msg shiftKey" style="display: none;">
+                    <dl>
+                        <dt></dt>
+                        <dd>大写锁定已打开</dd>
+                    </dl>
+                </div>
+                <div class="login_box login_operate">
+                    <!--输入部分-->
+                    <ul style="overflow:hidden">
+                        <li class="text-input-wrapper">
+                            <div class="text-input-field">
+                                <span class="field-name ellipsis" title="用户名">用户名</span>
+                                <label class="txt_default" for="complete_user_username">用户名</label>
+                                <input name="c_username" id="complete_user_username" type="text" class="input">
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <!--登录按钮-->
+                <div class="btn_ok">
+                    <div class="login_btn login_btn_ok">
+                        <input id="completeUser_submitBtn" type="button" class="button" onclick="onSubmitCompleteUser()" value="下一步">
+                    </div>
+                </div>
+            </div>
+            <!---->
+        </div>
+        <!--完善用户信息页面跳转至完善信息页面并提交-->
+        <div class="login login-extend-win complete-user-info" id="mode_complete_userInfo" style="display: none; opacity: 1; height: 854px;">
+            <div class="login-head-top_right">
+                <a href="javascript:void(0);" onclick="activatePage(&#39;completeUserIndex&#39;)">注册新账号</a>
+            </div>
+            <div class="login_body">
+                <div class="login-head-title">完善信息</div>
+                <!--提示与反馈信息-->
+                <div class="login_box_msg shiftKey" style="display: none;">
+                    <dl>
+                        <dt></dt>
+                        <dd>大写锁定已打开</dd>
+                    </dl>
+                </div>
+                <div class="login_box login_operate">
+                    <!--输入部分-->
+                    <ul style="overflow:hidden" id="complete_user_info">
+                    </ul>
+                </div>
+                <!--登录按钮-->
+                <div class="btn_ok">
+                    <div class="login_btn login_btn_ok">
+                        <input id="completeUser_infoBtn" type="button" class="button" onclick="onRegestUser(&#39;completeInfo&#39;, &#39;completeUser_infoBtn&#39;)" value="提交">
+                    </div>
+                </div>
+            </div>
+            <!---->
+        </div>
+        <!--访客二维码进行填写信息项页面-->
+        <div class="login login-extend-win qrcode-info" id="mode_qrcode_info" style="display: none; opacity: 1; height: 854px;">
+            <div class="login-head-top_right">
+                <a href="javascript:void(0);" onclick="activatePage(&#39;firstTabs&#39;)">返回登录页</a>
+            </div>
+            <div class="login_body">
+                <!--标题-->
+                <div class="login-head-title">访客二维码认证</div>
+                <!--提示与反馈信息-->
+                <div class="login_box_msg shiftKey" style="display: none;">
+                    <dl>
+                        <dt></dt>
+                        <dd>大写锁定已打开</dd>
+                    </dl>
+                </div>
+                <div class="login_head">
+                    <div class="qrcode-first-step top-menu">
+                        <!--找回密码第一步图片-->
+                        <span class="top-head">
+                            <span class="top-image">
+                                <span class="left">
+                                    <span class="out">
+                                        <span class="inner">
+                                            1
+                                        </span>
+                                    </span>
+                                </span>
+                                <span class="middle"></span>
+                                <span class="right">
+                                    <span class="out">
+                                        <span class="inner">
+                                            2
+                                        </span>
+                                    </span>
+                                </span>
+                            </span>
+                            <span class="bottom-text">
+                                <span class="qrcode-input-info" style="float: left;">填写个人信息</span>
+                                <span class="qrcode-scan-online" style="float: right;">担保人扫描</span>
+                            </span>
+                        </span>
+                    </div>
+                    <div class="qrcode-second-step top-menu" style="display: none;">
+                        <span class="top-head">
+                            <span class="top-image">
+                                <span class="left">
+                                    <span class="out">
+                                        <span class="inner">
+                                            1
+                                        </span>
+                                    </span>
+                                </span>
+                                <span class="middle"></span>
+                                <span class="right">
+                                    <span class="out">
+                                        <span class="inner">
+                                            2
+                                        </span>
+                                    </span>
+                                </span>
+                            </span>
+                            <span class="bottom-text">
+                                <span class="qrcode-input-info" style="float: left;">填写个人信息</span>
+                                <span class="qrcode-scan-online" style="float: right;">担保人扫描</span>
+                            </span>
+                        </span>
+                    </div>
+                </div>
+                <div class="login_box login_operate">
+                    <!--输入部分-->
+                    <ul class="qrcode-first-step" style="overflow:hidden">
+                        <div id="mode_qrcode_info_content"></div>
+                    </ul>
+                    <ul class="qrcode-second-step" style="overflow:hidden;display: none;">
+                        <div id="qrcodeImgInfo" class="qrcode-img-div"></div>
+                    </ul>
+                </div>
+                <!--找回密码确定按钮-->
+                <div class="btn_ok">
+                    <div class="login_btn login_btn_ok qrcode-first-step">
+                        <input id="qrcode_btn" type="button" class="button" onclick="moveToQrcodeStep(1)" value="下一步">
+                    </div>
+                    <div class="login_btn login_btn_ok qrcode-second-step" style="display: none;">
+                        <input id="qrcode_btn_pre" type="button" class="button" onclick="moveToQrcodeStep(0)" value="上一步">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--会议室二维码进行填写信息项页面-->
+        <div class="login login-extend-win mtqrcode-info" id="mode_mtqrcode_info" style="display: none; opacity: 1; height: 854px;">
+            <div class="login-head-top_right">
+                <a href="javascript:void(0);" onclick="activatePage(&#39;frontLogin&#39;)">返回登录页</a>
+            </div>
+            <div class="login_body">
+                <!--标题-->
+                <div class="login-head-title">会议室二维码认证</div>
+                <!--提示与反馈信息-->
+                <div class="login_box_msg shiftKey" style="display: none;">
+                    <dl>
+                        <dt></dt>
+                        <dd>大写锁定已打开</dd>
+                    </dl>
+                </div>
+                <div class="login_box login_operate">
+                    <!--输入部分-->
+                    <ul style="overflow:hidden">
+                        <div id="mode_mtqrcode_info_content" style="overflow: auto"></div>
+                    </ul>
+                </div>
+                <!--找回密码确定按钮-->
+                <div class="btn_ok">
+                    <div class="login_btn login_btn_ok qrcode-first-step">
+                        <input id="mtqrcode_info_btn" type="button" class="button" onclick="submitMtQrcodeInfo()" value="提交">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--注册和完善信息成功弹窗-->
+        <div class="login login-extend-win_small reg-and-com-sueesss" id="mode_regAndComSuccess" style="display:none;opacity:1.00;filter:alpha(opacity=100)">
+            <!-- <div class="login-head-top_right">
+                <a href="javascript:void(0);" onClick="activatePage('frontLogin')">返回登录页</a>
+            </div> -->
+            <div class="login_body">
+                <div class="logout-success-image"></div>
+                <!--标题-->
+                <div class="login_head">
+                    <dl>
+                        <dd><span>注册成功</span></dd>
+                    </dl>
+                </div>
+                <br>
+                <!--提示与反馈信息-->
+                <div class="login_box_msg" style="display:none;margin-left:0">
+                    <dl>
+                        <dt></dt>
+                        <dd></dd>
+                    </dl>
+                </div>
+                <!--按钮-->
+                <div class="btn_ok">
+                    <div class="login_btn login_btn_ok">
+                        <input class="button" onclick="activatePage(&#39;frontLogin&#39;);" type="button" value="返回登录页" tabindex="5">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--注册和完善信息审核弹窗-->
+        <div class="login login-extend-win_small reg-and-com-audit" id="mode_regAndComAudit" style="display:none;opacity:1.00;filter:alpha(opacity=100)">
+            <!-- <div class="login-head-top_right">
+                <a href="javascript:void(0);" onClick="activatePage('frontLogin')">返回登录页</a>
+            </div> -->
+            <div class="login_body" style="padding-top: 0px;">
+                <div class="logout-success-image"></div>
+                            <!--标题-->
+                <div class="login_head">
+                    <dl>
+                        <dd><span>注册信息提交成功，请等待管理员审核</span></dd>
+                    </dl>
+                </div>
+                <br>
+                <!--提示与反馈信息-->
+                <div class="login_box_msg" style="display:none;margin-left:0">
+                    <dl>
+                        <dt></dt>
+                        <dd></dd>
+                    </dl>
+                </div>
+                <!--按钮-->
+                <div class="btn_ok">
+                    <div class="login_btn login_btn_ok">
+                        <input class="button" onclick="activatePage(&#39;frontLogin&#39;);" type="button" value="返回登录页" tabindex="5">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slider-container">
+        <div class="slider-box" data-show="custom" data-index="0" data-hdl="9">
+            <!-- 广告容器，data-show:控制显示的广告类型：default默认广告，custom:自定义广告，none:无广告 -->
+            
+            <div id="sld-custom" class="sld-custom" data-delay="2"><div class="card cur"><a><img src="./上网认证系统_files/202101202132180.jpg" ke2b7qfuv=""></a></div></div>
+            <div class="sld-nav" data-disabled="false" style="display: none;"><div class="sin"><a href="javascript:void(0);" data-index="0" class="active">&nbsp;&nbsp;</a></div></div>
+        </div>
+    </div>
+
+
+<script language="javascript" src="./上网认证系统_files/pc(1).js.下载"></script>
+<!-- 当前文件是当前模板独自使用的手机扩展文件，需要增加的内容可在当前文件中处理，后续请不要在模板中直接处理dom元素 -->
+<script language="javascript" src="./上网认证系统_files/pc(2).js.下载"></script>
+
+
+</body><!-- 当前文件是所有手机模板公共的扩展文件，需要统一增加的内容可在当前文件中处理，后续请不要在模板中直接处理dom元素 --></html>

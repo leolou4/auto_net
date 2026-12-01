@@ -1,0 +1,184 @@
+/*
+ a html5 + css3 jquery slider box plugin, update by benxshare,sangfor; 2014.9.9 
+ */
+
+(function($) {
+    var $fmt = String.format = function() {
+        if (arguments.length === 0)
+            return null;
+        var str = arguments[0];
+        for (var i = 1; i < arguments.length; i++) {
+            var re = new RegExp('\\{' + (i - 1) + '\\}', 'gm');
+            str = str.replace(re, arguments[i]);
+        }
+        return str;
+    };
+
+    $.fn.slider = function(cfg) {
+        var me;
+        var o = $.extend({
+            render: null,
+            isEnableAd : "true",
+            beforeSwitch: null,
+            afterSwitch: null,
+            end: null,
+            navclickable: true,
+            loop: false
+        }, cfg);
+
+        return this.each(function() {
+            var cs, cl, $el = $(this);
+            var tp = $el.attr("data-show") || 'default';
+            me = $el.slider;
+            if(tp === "none"){
+                return;
+            }
+            me.goto = function(n) {
+                var oc = $el.find('.cur'),
+                        nc = $el.find(".card").eq(n),
+                        ni = me.getIndex(),
+                        ain = (ni <= n) ? "slideLeft" : "slideRight",
+                        aout = (ni <= n) ? "slideLeftOut" : "slideRightOut";
+
+                var a = $el.find(".sld-nav a");
+                a.removeClass("active");
+                a.eq(n).addClass("active");
+                oc.removeClass("cur");
+                nc.addClass("cur");
+                oc.removeClass("hide")
+                $el.attr("data-index", n);
+                if (ni == n) {
+                    return;
+                }
+                $trans(oc, nc, aout, ain, 1000);
+            };
+            me.getIndex = function() {
+                return $el.attr("data-index") * 1 || 0;
+            };
+            //slider cards switch;
+            me.next = function() {
+                var i = me.getIndex() + 1;
+                me.goto((i >= cl) ? cl-1 : i);
+            };
+
+            me.prev = function() {
+                var i = me.getIndex() - 1;
+                me.goto((i < 0) ? 0 : i);
+            };
+            me.countTime = function() {
+                var n = cl - me.getIndex() - 1;
+				if(n == 0){
+					n=1;				
+				}
+                var s = $el.children("div:first-child").attr("data-delay");
+                return s * n;
+            };
+            //bind evts;
+            $el.find('.sld-nav').attr('data-disabled', o.isEnableAd);
+            $el.find(".sld-nav").live("click", function(e) {                
+                var ee, n;
+                if ($(this).attr("data-disabled") !== "true") {
+                    e = e || window.event;
+                    ee = e.target || e.srcElement;
+                    n = $(ee).attr("data-index");
+                    if (n !== undefined) {
+                        me.goto(parseInt(n, 10));
+                    }
+                }
+            });
+            $el.find(".card").live("swipeleft", function() {
+                if ($el.find(".sld-nav").attr("data-disabled") !== "true") {
+                    me.next();
+                }
+            });
+            $el.find(".card").live("swiperight", function() {
+                if ($el.find(".sld-nav").attr("data-disabled") !== "true") {
+                    me.prev();
+                }
+            });
+            //init page;
+            (tp == "default") ? $ev($('.sld-default')) + $del('.sld-custom') : $re($(".sld-custom"), $ev) + $del(".sld-default");
+
+            cs = $el.find(".card"), cl = cs.length;
+            var d = $el.children("div:first-child").attr("data-delay") * 1000;
+            cs.addClass("hide");
+            //goto default page,
+            me.goto(0);
+            if (typeof o.render == 'function') {
+                o.render(me);
+            }
+            if(cl === 1){
+                $el.find(".sld-nav").hide();
+            }
+            $el.attr("data-hdl", setInterval(function() {
+                if (typeof o.beforeSwitch == 'function') {
+                    o.beforeSwitch(me);
+                }
+                me.next();
+                if (typeof o.afterSwitch == 'function') {
+                    o.afterSwitch(me);
+                }
+                if (me.getIndex() + 1 >= cl && !o.loop) {
+                    if (typeof o.end == 'function') {
+                        o.end(me);
+                    }
+                    $el.find('.sld-nav').attr("data-disabled", "false");
+                    clearInterval($el.attr("data-hdl"));
+                    return;
+                }
+            }, d));
+        });
+
+    };
+
+    function $re(n, callback) {
+        n.find("a,iframe,div,section").each(function(index, itm) {
+            $(itm).wrap('<div class="card"></div>');
+        });
+        if (typeof callback == 'function') {
+            return callback(n);
+        }
+    }
+
+    function $ev(n) {
+        var c = n.find(".card"), t, l, d = n.attr("data-delay") || 2;
+        n.show();
+        c.each(function(index, itm) {
+            $('.sld-nav').append($fmt('<a href="javascript:void(0);" data-index="{0}">&nbsp;&nbsp;</a>', index));
+        });
+        $('.sld-nav').wrapInner('<div class="sin"></div>');
+        c.eq(0).addClass("cur");
+        $('.sld-nav a').eq(0).addClass("active");
+    }
+
+    function $del(n) {
+        $(n).remove();
+    }
+
+    function $trans(src, tar, srcAni, tarAni, delay, callback) {
+        //transform out old card;
+        $ani(src, srcAni, delay, function() {
+            $hide(src, srcAni, delay);
+        });
+        //transform in new card;
+        $ani(tar, tarAni, delay, function() {
+            $(tar).removeClass(tarAni);
+        });
+    }
+    ;
+
+
+    function $ani(obj, ani, delay, callback) {
+        $(obj).removeClass("hide").addClass(ani);
+        var timer = window.setTimeout(function() {
+            if (typeof callback == "function") {
+                callback(obj, ani, delay);
+            }
+        }, 500);
+    }
+
+    function $hide(o, a) {
+        $(o).addClass("hide").removeClass(a);
+    }
+
+})(jQuery);

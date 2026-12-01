@@ -1,0 +1,33 @@
+# Local build output and historical copies
+/artifacts/
+/archive/
+
+# Keep current GYY release packages; omit old GYI builds and diagnostics
+/dist/*
+!/dist/GYY-CampusNet-v*
+
+# Runtime configuration, logs, and credentials
+settings.json
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.log
+*.log.*
+network-diagnostic-*.txt
+
+# Python and editor caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.vs/
+
+# Local backups and OS metadata
+*.bak
+*.tmp
+Thumbs.db
+.DS_Store
